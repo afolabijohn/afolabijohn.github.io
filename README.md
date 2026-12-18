@@ -6,7 +6,7 @@ Each project starts with a question anyone might ask, answers it in a sentence, 
 
 | Page | Question | Code |
 |---|---|---|
-| [Loan checker](https://afolabijohn.github.io/loan-checker.html) | How do you spot a typo in a house price? | [loan-tape-data-quality](https://github.com/afolabijohn/loan-tape-data-quality) |
+| [Loan checker](https://afolabijohn.github.io/loan-checker.html) | How do you spot a typo in a house price? | [loan-tape-data-quality](https://github.com/afolabijohn/loan-tape-data-quality), [live app](https://loan-tape-checker.streamlit.app) |
 | [Rail defects](https://afolabijohn.github.io/rail.html) | Which track is the rail defect on? | [rail-defect-localisation](https://github.com/afolabijohn/rail-defect-localisation) |
 
 ## How the site is built

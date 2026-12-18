@@ -40,3 +40,28 @@ def test_rail_animation_scores_match_the_study():
             assert abs(study - r["rate"][key]) < 1e-3
             marks = [m[2] for m in r[key] if m]
             assert abs(sum(marks) / len(marks) - study) < 1e-3  # the page's running score ends here
+
+
+def test_mortgage_numbers():
+    n = build_site.mortgage_page()
+    assert (n["loan"], n["years"], n["point_low"], n["point_high"], n["point_4"]) == ("£200,000", "25", "£94", "£125", "£114")
+    assert (n["worst2"], n["worst2_month"], n["worst2_old"], n["worst2_new"]) == ("£491", "August 2023", "1.23%", "6.18%")
+    assert (n["worst5"], n["worst5_month"], n["now5"], n["now2"]) == ("£326", "October 2026", "£308", "£84")
+    assert (n["rose2"], n["months2"], n["jump"], n["jump_month"]) == ("31%", "359", "1.82", "October 2022")
+
+
+def test_calculator_formula_matches_the_python_one():
+    # The page's payment() must give the figures results/point_rise_costs.csv was computed with.
+    import re
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    js = re.search(r"function payment\(.*?\n\}", (build_site.TEMPLATES / "mortgage.html").read_text(), re.S).group(0)
+    costs = pd.read_csv(build_site.MORTGAGE / "point_rise_costs.csv")
+    rates = costs.rate.tolist()
+    out = subprocess.run(["node", "-e", js + f"\nconsole.log(JSON.stringify({rates}.map(r => payment(200000, r, 25))))"],
+                         capture_output=True, text=True, check=True).stdout
+    for page, python in zip(json.loads(out), costs.payment):
+        assert abs(page - python) < 0.01

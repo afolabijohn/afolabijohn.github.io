@@ -9,6 +9,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Avenir Next",
 .in{max-width:1120px;margin:auto}
 .yellow{background:var(--mark);color:#161616}
 .yellow a{color:#161616}
+.yellow .note,.yellow small{color:#3d3d3d}
 h1,h2,h3{line-height:1.1;margin:0 0 .5em;text-wrap:balance;letter-spacing:-.015em}
 h1{font-size:clamp(36px,5.6vw,60px);max-width:17ch}
 h2{font-size:clamp(26px,3.4vw,38px);max-width:24ch}
@@ -71,3 +72,17 @@ ul.plain li{padding:14px 0;border-top:1px solid var(--line);max-width:none}
 .score span,.score small{display:block}
 .score b{font-size:clamp(34px,5vw,52px);line-height:1.1;font-variant-numeric:tabular-nums}
 .layouts{--who:4.2em}
+
+/* mortgage explainer */
+.plot{position:relative;margin-top:8px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:5px;max-width:220px}
+.k.ln{width:22px;height:0;border-top:3px solid var(--flag)}
+.k.ln.fix5{border-top-color:var(--ink)}
+.k.ln.bank{border-top:3px dashed var(--mute)}
+.mcalc output{font-weight:400}
+details.numbers{margin-top:14px;font-size:15px}
+details.numbers summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.numbers div{max-height:360px;overflow:auto}
+details.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+details.numbers th,details.numbers td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}
+details.numbers th:first-child,details.numbers td:first-child{text-align:left}

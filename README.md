@@ -8,6 +8,7 @@ Each project starts with a question anyone might ask, answers it in a sentence, 
 |---|---|---|
 | [Loan checker](https://afolabijohn.github.io/loan-checker.html) | How do you spot a typo in a house price? | [loan-tape-data-quality](https://github.com/afolabijohn/loan-tape-data-quality), [live app](https://loan-tape-checker.streamlit.app) |
 | [Rail defects](https://afolabijohn.github.io/rail.html) | Which track is the rail defect on? | [rail-defect-localisation](https://github.com/afolabijohn/rail-defect-localisation) |
+| [Mortgage rates](https://afolabijohn.github.io/mortgage.html) | What does a 1% rate rise do to a monthly mortgage payment? | [mortgage-rate-rises](https://github.com/afolabijohn/mortgage-rate-rises) |
 
 ## How the site is built
 
@@ -22,7 +23,7 @@ python -m pytest -q     # check docs/ is up to date and the pages quote the resu
 | Path | What it holds |
 |---|---|
 | `site_templates/` | The pages, with `{{placeholders}}` where numbers go |
-| `site_data/loan/`, `site_data/rail/` | Unchanged copies of each project's results |
+| `site_data/loan/`, `site_data/rail/`, `site_data/mortgage/` | Unchanged copies of each project's results |
 | `docs/` | The built site, served by GitHub Pages |
 
-The pages are plain HTML, CSS and JavaScript, with no framework, and they work in light and dark mode. Track layouts on the rail page are © OpenStreetMap contributors, under the Open Database Licence.
+The pages are plain HTML, CSS and JavaScript, with no framework, and they work in light and dark mode. Track layouts on the rail page are © OpenStreetMap contributors, under the Open Database Licence. The mortgage page uses Bank of England data: contains public sector information licensed under the Open Government Licence v3.0.

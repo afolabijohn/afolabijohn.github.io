@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a rate rise does to a mortgage</title>
+<meta name="description" content="What a 1% rate rise does to a monthly mortgage payment, and what UK borrowers coming off a fix really faced, explained with Bank of England data.">
+<link rel="stylesheet" href="style.css?v={{css_version}}">
+</head>
+<body>
+<header class="band yellow"><div class="in">
+  <a class="nav" href="index.html">All projects</a>
+  <h1>What does a 1% rate rise do to a monthly mortgage payment?</h1>
+  <p class="lead">On a {{loan}} mortgage over {{years}} years, it adds about £100 a month: {{point_low}} when rates are low, {{point_high}} when they are high. But people coming off a fix rarely face just 1 point. In {{worst2_month}}, a 2-year fix ending meant going from {{worst2_old}} to {{worst2_new}}: {{worst2}} a month more.</p>
+</div></header>
+<main>
+<section class="band yellow"><div class="in">
+  <h2>Try it with your own mortgage</h2>
+  <div class="two try mcalc">
+    <div>
+      <label>Amount borrowed: <output id="loanOut"></output><input id="loan" type="range" min="50000" max="600000" step="5000"></label>
+      <label>Years left to pay: <output id="yearsOut"></output><input id="years" type="range" min="5" max="35" step="1"></label>
+      <label>Interest rate now: <output id="rateOut"></output><input id="rate" type="range" min="0.5" max="9" step="0.05"></label>
+      <label>Rise: <output id="riseOut"></output><input id="rise" type="range" min="0.25" max="6" step="0.25"></label>
+    </div>
+    <div aria-live="polite">
+      <div class="verdict">You pay now<strong id="now"></strong></div>
+      <div class="verdict">After the rise<strong id="after"></strong><p id="diff"></p></div>
+    </div>
+  </div>
+  <p class="note">A repayment mortgage with interest charged monthly, as most UK lenders quote. Fees, overpayments and interest-only loans are left out.</p>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>Fixed rates jump before Bank Rate does</h2>
+  <p>Average rates lenders offered on new fixed mortgages, and the Bank of England’s Bank Rate, every month since {{first_year}}. Fixes are priced on where markets expect rates to go, so they move first. The biggest one-month jump in 2-year fixes came in {{jump_month}}, the month after the September 2022 “mini-budget”: up {{jump}} points, while Bank Rate rose {{jump_bank}}. Fixes peaked in {{fix_peak_month}}; Bank Rate’s monthly average peaked in {{bank_peak_month}}.</p>
+  <div class="key" aria-hidden="true">
+    <span><i class="k ln fix2"></i>2-year fix</span><span><i class="k ln fix5"></i>5-year fix</span><span><i class="k ln bank"></i>Bank Rate</span>
+  </div>
+  <div class="plot" id="ratesPlot"><canvas id="rc" role="img" aria-label="Line chart of 2-year and 5-year fixed mortgage rates and Bank Rate since {{first_year}}. The numbers are in the table below the chart."></canvas><div class="tip" hidden></div></div>
+  <details class="numbers"><summary>Show the numbers</summary><div id="ratesTable"></div></details>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What coming off a fix did to the monthly payment</h2>
+  <p>Each bar is one month. It shows how much the payment changed for someone whose fix ended that month, moving to the rate on offer then, with the same {{loan}} mortgage taken out when the fix began. Most of the time, it went <em>down</em>: off a 2-year fix, the payment rose in only {{rose2}} of the {{months2}} months.</p>
+  <div class="tabs" role="group" aria-label="Length of fix">
+    <button id="t2" aria-pressed="true">2-year fix</button>
+    <button id="t5" aria-pressed="false">5-year fix</button>
+  </div>
+  <p id="shockSays" aria-live="polite"></p>
+  <div class="plot" id="shockPlot"><canvas id="sc" role="img" aria-label="Bar chart of the change in monthly payment for borrowers coming off a fix, each month. Rises are coloured, falls are grey. Each year's biggest rise and fall are in the table below the chart."></canvas><div class="tip" hidden></div></div>
+  <details class="numbers"><summary>Show the numbers</summary><div id="shockTable"></div></details>
+  <div class="two" style="margin-top:28px">
+    <div><p class="big">{{worst2}}</p><p>a month more for someone whose 2-year fix ended in {{worst2_month}}: from {{worst2_old}} to {{worst2_new}}.</p></div>
+    <div><p class="big">{{worst5}}</p><p>a month more off a 5-year fix in {{worst5_month}}: people who fixed at the 2021 lows are coming off now. In {{now_month}} the rise off a 5-year fix was {{now5}}; off a 2-year fix, {{now2}}.</p></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What I predicted before running it</h2>
+  <p>I wrote these down and committed them before writing the analysis, so I couldn’t move the goalposts.</p>
+  <ul class="plain">
+{{mortgage_predictions}}
+  </ul>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What this can’t tell you</h2>
+  <ul class="plain">
+    <li><strong>These are average advertised rates, not what everyone pays.</strong> They are for borrowers with a 25% deposit. With a smaller deposit, rates were higher: in the same data, 2-year fixes at 90% loan-to-value peaked at {{fix2_90_peak}}.</li>
+    <li><strong>The {{loan}} mortgage is an example.</strong> The shock scales with the loan: twice the loan, twice the rise.</li>
+    <li><strong>It assumes everyone remortgaged straight away.</strong> Some moved to their lender’s variable rate, chose a different length of fix, or paid fees on top. None of that is in these figures.</li>
+  </ul>
+  <p style="margin-top:24px"><a class="go" href="https://github.com/afolabijohn/mortgage-rate-rises">See the code</a></p>
+  <p class="note">Source: Bank of England Database, {{first_month}} to {{last_month}}. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+</div></section>
+</main>
+<script id="data" type="application/json">{{mortgage_json}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const pounds = n => (n < 0 ? '−' : '') + '£' + Math.abs(Math.round(n)).toLocaleString('en-GB');
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthName = m => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+
+// The same formula as mortgage/payments.py; tests/test_site.py checks they agree.
+function payment(loan, ratePct, years) {
+  const n = years * 12, r = ratePct / 100 / 12;
+  return r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n));
+}
+
+// Calculator
+const inputs = { loan: D.loan, years: D.years, rate: 4, rise: 1 };
+for (const [k, v] of Object.entries(inputs)) $(k).value = v;
+function calc() {
+  const loan = +$('loan').value, years = +$('years').value, rate = +$('rate').value, rise = +$('rise').value;
+  $('loanOut').textContent = pounds(loan); $('yearsOut').textContent = years;
+  $('rateOut').textContent = rate.toFixed(2) + '%'; $('riseOut').textContent = rise.toFixed(2) + ' points, to ' + (rate + rise).toFixed(2) + '%';
+  const a = payment(loan, rate, years), b = payment(loan, rate + rise, years);
+  $('now').textContent = pounds(a) + ' a month';
+  $('after').textContent = pounds(b) + ' a month';
+  $('diff').textContent = `${pounds(b - a)} more a month, ${pounds((b - a) * 12)} a year (${((b / a - 1) * 100).toFixed(1)}% more).`;
+}
+for (const k of Object.keys(inputs)) $(k).addEventListener('input', calc);
+calc();
+
+// Shared drawing helpers
+function colours() {
+  const probe = document.createElement('i'); document.body.append(probe);
+  const col = v => { probe.style.color = `var(--${v})`; return getComputedStyle(probe).color; };
+  const c = { ink: col('ink'), soft: col('soft'), line: col('line'), mute: col('mute'), flag: col('flag'), bg: col('bg') };
+  probe.remove(); return c;
+}
+function setup(canvas, h) {
+  const w = canvas.clientWidth, ratio = devicePixelRatio || 1;
+  canvas.style.height = h + 'px'; canvas.width = w * ratio; canvas.height = h * ratio;
+  const g = canvas.getContext('2d'); g.scale(ratio, ratio);
+  g.font = '13px ' + getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
+  return [g, w];
+}
+function showTip(plot, x, y, text, width) {
+  const tip = plot.querySelector('.tip'); tip.hidden = false; tip.textContent = text;
+  tip.style.left = Math.max(0, Math.min(x - 110, width - 220)) + 'px'; tip.style.top = y + 'px';
+}
+const yearTicks = (months, step) => months.map((m, i) => [m, i]).filter(([m]) => m.endsWith('-01') && +m.slice(0, 4) % step === 0);
+
+// Chart 1: rates over time
+const SERIES = [['fix2_75', '2-year fix', 'flag', 2.5, []], ['fix5_75', '5-year fix', 'ink', 2, []], ['bank_rate', 'Bank Rate', 'mute', 2, [6, 4]]];
+let rateHover = null;
+function drawRates() {
+  const canvas = $('rc'), c = colours(), narrow = canvas.clientWidth < 600;
+  const [g, w] = setup(canvas, narrow ? 300 : 380), h = narrow ? 300 : 380;
+  const left = 34, right = narrow ? 70 : 86, top = 12, bottom = h - 26, n = D.months.length, MAX = 10;
+  const x = i => left + i / (n - 1) * (w - left - right), y = v => bottom - v / MAX * (bottom - top);
+  for (let v = 0; v <= MAX; v += 2) {
+    g.fillStyle = c.line; g.fillRect(left, Math.round(y(v)), w - left - right, 1);
+    g.fillStyle = c.soft; g.textAlign = 'right'; g.fillText(v + '%', left - 6, y(v));
+  }
+  g.textAlign = 'center';
+  for (const [m, i] of yearTicks(D.months, narrow ? 10 : 5)) g.fillText(m.slice(0, 4), x(i), bottom + 15);
+  const ends = [];
+  for (const [key, label, colour, width, dash] of SERIES) {
+    const v = D.rates[key]; g.strokeStyle = c[colour]; g.lineWidth = width; g.setLineDash(dash); g.lineJoin = 'round';
+    g.beginPath(); v.forEach((r, i) => { if (r !== null) g.lineTo(x(i), y(r)); }); g.stroke();
+    ends.push([y(v[n - 1]), label, v[n - 1]]);
+  }
+  g.setLineDash([]);
+  ends.sort((a, b) => a[0] - b[0]);  // keep end labels at least 16px apart
+  for (let i = 1; i < ends.length; i++) ends[i][0] = Math.max(ends[i][0], ends[i - 1][0] + 16);
+  g.fillStyle = c.ink; g.textAlign = 'left';
+  for (const [yy, label] of ends) g.fillText(narrow ? label.replace(' fix', '') : label, w - right + 8, yy);
+  if (rateHover !== null) {
+    const i = rateHover, xx = x(i);
+    g.fillStyle = c.soft; g.fillRect(Math.round(xx), top, 1, bottom - top);
+    for (const [key, , colour] of SERIES) {
+      const r = D.rates[key][i]; if (r === null) continue;
+      g.beginPath(); g.arc(xx, y(r), 5, 0, 7); g.fillStyle = c[colour]; g.fill(); g.lineWidth = 2; g.strokeStyle = c.bg; g.stroke();
+    }
+  }
+  canvas._x = x; canvas._w = w;
+}
+$('rc').onpointermove = e => {
+  const canvas = $('rc'), r = canvas.getBoundingClientRect(), n = D.months.length;
+  const left = 34, right = canvas.clientWidth < 600 ? 70 : 86;
+  const i = Math.round((e.clientX - r.left - left) / (canvas.clientWidth - left - right) * (n - 1));
+  if (i < 0 || i >= n) return;
+  rateHover = i; drawRates();
+  const v = k => D.rates[k][i] === null ? 'n/a' : D.rates[k][i].toFixed(2) + '%';
+  showTip($('ratesPlot'), canvas._x(i), 16, `${monthName(D.months[i])}: 2-year fix ${v('fix2_75')}, 5-year fix ${v('fix5_75')}, Bank Rate ${v('bank_rate')}`, canvas._w);
+};
+$('rc').onpointerleave = () => { rateHover = null; drawRates(); $('ratesPlot').querySelector('.tip').hidden = true; };
+
+// The table view: each December, plus the latest month
+{
+  const rows = D.months.map((m, i) => [m, i]).filter(([m], k, all) => m.endsWith('-12') || k === all.length - 1);
+  const f = (k, i) => D.rates[k][i] === null ? '' : D.rates[k][i].toFixed(2) + '%';
+  $('ratesTable').innerHTML = '<table><thead><tr><th>Month</th><th>2-year fix</th><th>5-year fix</th><th>Bank Rate</th></tr></thead><tbody>' +
+    rows.map(([m, i]) => `<tr><td>${monthName(m)}</td><td>${f('fix2_75', i)}</td><td>${f('fix5_75', i)}</td><td>${f('bank_rate', i)}</td></tr>`).join('') + '</tbody></table>';
+}
+
+// Chart 2: remortgage shocks
+let fix = '2-year', shockHover = null;
+function drawShocks() {
+  const canvas = $('sc'), c = colours(), narrow = canvas.clientWidth < 600, s = D.shocks[fix];
+  const [g, w] = setup(canvas, narrow ? 260 : 320), h = narrow ? 260 : 320;
+  const left = 52, right = 8, top = 12, bottom = h - 26, n = s.months.length, LO = -400, HI = 600;
+  const x = i => left + i / n * (w - left - right), bw = Math.max(1, (w - left - right) / n - 0.4);
+  const y = v => bottom - (v - LO) / (HI - LO) * (bottom - top);
+  for (let v = LO; v <= HI; v += 200) {
+    g.fillStyle = v === 0 ? c.soft : c.line; g.fillRect(left, Math.round(y(v)), w - left - right, 1);
+    g.fillStyle = c.soft; g.textAlign = 'right'; g.fillText((v > 0 ? '+' : '') + pounds(v), left - 6, y(v));
+  }
+  g.textAlign = 'center';
+  for (const [m, i] of yearTicks(s.months, narrow ? 10 : 5)) g.fillText(m.slice(0, 4), x(i), bottom + 15);
+  s.change.forEach((v, i) => {
+    g.fillStyle = i === shockHover ? c.ink : v > 0 ? c.flag : c.mute;
+    const a = y(Math.max(v, 0)), b = y(Math.min(v, 0));
+    g.fillRect(x(i), a, bw, Math.max(1, b - a));
+  });
+  canvas._x = x; canvas._w = w; canvas._y = y;
+}
+function says() {
+  const s = D.shocks[fix], i = s.change.indexOf(Math.max(...s.change)), rose = s.change.filter(v => v > 0).length;
+  $('shockSays').textContent = `Off a ${fix} fix, the payment rose in ${rose} of ${s.months.length} months. Worst: ${monthName(s.months[i])}, ${pounds(s.change[i])} a month more.`;
+}
+function shockTable() {
+  const s = D.shocks[fix], years = {};
+  s.months.forEach((m, i) => { const y = m.slice(0, 4); (years[y] = years[y] || []).push(i); });
+  const cell = i => `${monthName(s.months[i])}: ${s.change[i] >= 0 ? '+' : ''}${pounds(s.change[i])}`;
+  $('shockTable').innerHTML = `<table><thead><tr><th>Year</th><th>Biggest rise</th><th>Biggest fall</th></tr></thead><tbody>` +
+    Object.entries(years).map(([y, idx]) => {
+      const up = idx.reduce((a, b) => s.change[b] > s.change[a] ? b : a), down = idx.reduce((a, b) => s.change[b] < s.change[a] ? b : a);
+      return `<tr><td>${y}</td><td>${s.change[up] > 0 ? cell(up) : 'none'}</td><td>${s.change[down] < 0 ? cell(down) : 'none'}</td></tr>`;
+    }).join('') + '</tbody></table>';
+}
+function pickFix(f) {
+  fix = f; shockHover = null; $('t2').setAttribute('aria-pressed', f === '2-year'); $('t5').setAttribute('aria-pressed', f === '5-year');
+  $('shockPlot').querySelector('.tip').hidden = true; says(); shockTable(); drawShocks();
+}
+$('t2').onclick = () => pickFix('2-year'); $('t5').onclick = () => pickFix('5-year');
+$('sc').onpointermove = e => {
+  const canvas = $('sc'), r = canvas.getBoundingClientRect(), s = D.shocks[fix], n = s.months.length;
+  const i = Math.floor((e.clientX - r.left - 52) / (canvas.clientWidth - 60) * n);
+  if (i < 0 || i >= n) return;
+  shockHover = i; drawShocks();
+  const v = s.change[i], start = monthName(s.months[i]);
+  showTip($('shockPlot'), canvas._x(i), 16, `Fix ended ${start}: ${s.old[i].toFixed(2)}% to ${s.new[i].toFixed(2)}%, ${v >= 0 ? pounds(v) + ' a month more' : pounds(-v) + ' a month less'}`, canvas._w);
+};
+$('sc').onpointerleave = () => { shockHover = null; drawShocks(); $('shockPlot').querySelector('.tip').hidden = true; };
+
+function drawAll() { drawRates(); drawShocks(); }
+says(); shockTable();
+const sizes = new ResizeObserver(drawAll); sizes.observe($('ratesPlot')); sizes.observe($('shockPlot'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+}
+</script>
+</body>
+</html>

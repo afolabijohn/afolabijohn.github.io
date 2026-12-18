@@ -28,9 +28,10 @@ RAIL = RAIL_DATA / "benchmark_runs.csv"
 RAIL_JUNCTIONS = RAIL_DATA / "junction_runs.csv"
 RAIL_PREDICTIONS = RAIL_DATA / "junction_predictions.csv"
 RAIL_EXPLAINER = RAIL_DATA / "explainer.json"
+MORTGAGE = SITE_DATA / "mortgage"  # from mortgage-rate-rises' results/
 NEAR, HMM = "Nearest track", "HMM (Viterbi)"
 RAIL_MAIN_NOISE = 8.0
-PAGES = ["index.html", "loan-checker.html", "rail.html", "style.css"]
+PAGES = ["index.html", "loan-checker.html", "rail.html", "mortgage.html", "style.css"]
 OLD, NEW = "global_z_raw", "segment_robust_log"  # v1 (dissertation) and rule A01
 
 PLAIN_NAMES = {  # error type -> (what a reader would call it, example)
@@ -195,11 +196,89 @@ def rail_page() -> dict[str, str]:
     }
 
 
+MORTGAGE_PLAIN = {  # the prediction keys in mortgage/predictions.csv, in plain English
+    "point_rise": "A 1 point rise would cost between £100 and £130 a month, at any starting rate from 1% to 6%.",
+    "worst_2_year": "The worst rise off a 2-year fix would be more than £400 a month.",
+    "worst_5_year_in_2026": "The worst rise off a 5-year fix would come in 2026.",
+    "mostly_falls": "Coming off a 2-year fix would raise the payment in fewer than half of the months.",
+    "five_worse_now": "Right now, people ending a 5-year fix would face a bigger rise than those ending a 2-year fix.",
+}
+
+
+def month_name(m: str) -> str:
+    """'2023-08' -> 'August 2023'."""
+    return pd.Period(m, freq="M").strftime("%B %Y")
+
+
+def pct(x: float) -> str:
+    return f"{x:.2f}%"
+
+
+def mortgage_page() -> dict[str, str]:
+    """Figures for the mortgage page and its homepage card, from the mortgage project's results."""
+    data = json.loads((MORTGAGE / "explainer.json").read_text())
+    costs = pd.read_csv(MORTGAGE / "point_rise_costs.csv")
+    whole = costs[costs.rate.isin([1, 2, 3, 4, 5, 6])]
+    s2, s5 = (pd.read_csv(MORTGAGE / f"shocks_{k}.csv", dtype={"month": str}) for k in ("2-year", "5-year"))
+    w2, w5 = s2.loc[s2.change.idxmax()], s5.loc[s5.change.idxmax()]
+    for s_ in (s2, s5):  # the shock chart's axis runs from -£400 to +£600
+        if s_.change.min() < -400 or s_.change.max() > 600:
+            raise ValueError("A remortgage shock is outside the chart's -£400 to +£600 axis")
+    jump = pd.read_csv(MORTGAGE / "biggest_jumps.csv", dtype={"month": str}).iloc[0]
+    peaks = pd.read_csv(MORTGAGE / "cycle_peaks.csv", dtype={"first_month_at_peak": str}).set_index("series")
+    if not peaks.loc["fix2_75", "first_month_at_peak"] < peaks.loc["bank_rate", "first_month_at_peak"]:
+        raise ValueError("The mortgage page says fixes peaked before Bank Rate; that is no longer true")
+    if not jump["rise"] > jump["bank_rate_change"]:
+        raise ValueError("The mortgage page says fixes jumped more than Bank Rate; that is no longer true")
+    latest = s2.month.iloc[-1]
+    p = pd.read_csv(MORTGAGE / "predictions.csv")
+    if set(p.key) != set(MORTGAGE_PLAIN):
+        raise ValueError("MORTGAGE_PLAIN does not match the predictions in site_data/mortgage/")
+    four = whole.set_index("rate").loc[4.0]
+    if not whole.extra.between(90, 130).all():
+        raise ValueError("The mortgage page says a 1 point rise costs about £100 a month; that is no longer true")
+    card = [
+        ("A 1 point rise, 4% to 5%", four.extra),
+        (f"Off a 2-year fix, {month_name(w2.month)}", w2.change),
+        (f"Off a 5-year fix, {month_name(w5.month)}", w5.change),
+    ]
+    top = max(v for _, v in card)
+    return {
+        "loan": f"£{data['loan']:,}", "years": str(data["years"]),
+        "point_low": f"£{whole.extra.min():,.0f}", "point_high": f"£{whole.extra.max():,.0f}",
+        "point_4": f"£{four.extra:,.0f}",
+        "worst2": f"£{w2.change:,.0f}", "worst2_month": month_name(w2.month),
+        "worst2_old": pct(w2.old_rate), "worst2_new": pct(w2.new_rate),
+        "worst5": f"£{w5.change:,.0f}", "worst5_month": month_name(w5.month),
+        "rose2": f"{(s2.change > 0).mean():.0%}", "months2": f"{len(s2):,}",
+        "jump": f"{jump['rise']:.2f}", "jump_bank": f"{jump['bank_rate_change']:.2f}",
+        "jump_month": month_name(jump["month"]),
+        "fix_peak_month": month_name(peaks.loc["fix2_75", "first_month_at_peak"]),
+        "bank_peak_month": month_name(peaks.loc["bank_rate", "first_month_at_peak"]),
+        "fix2_90_peak": pct(peaks.loc["fix2_90", "peak"]),
+        "now_month": month_name(latest),
+        "now2": f"£{s2.set_index('month').loc[latest, 'change']:,.0f}",
+        "now5": f"£{s5.set_index('month').loc[latest, 'change']:,.0f}",
+        "first_year": data["months"][0][:4],
+        "first_month": month_name(data["months"][0]), "last_month": month_name(data["months"][-1]),
+        "mortgage_predictions": "\n".join(f'    <li><strong>{MORTGAGE_PLAIN[r.key]}</strong> {"Held" if r.held else "Did not hold"}: '
+                                 f'{html.escape(r.evidence)}.</li>' for r in p.itertuples()),
+        "mortgage_bars": "\n".join(
+            f'<div class="bar {"old" if i == 0 else "new"}"><span class="who">{name}</span><span class="track">'
+            f'<i style="width:{v / top * 100:.1f}%"></i></span><b>£{v:,.0f}</b></div>' for i, (name, v) in enumerate(card)),
+        "mortgage_json": json.dumps(data, separators=(",", ":")).replace("</", "<\\/"),
+    }
+
+
 def render() -> dict[str, str]:
     data = json.loads(LOAN_EXPLAINER.read_text())
     if data["oldLow"] >= 0:
         raise ValueError("The page says the old method's lower limit is below £0; that is no longer true")
-    values = numbers() | rail_page() | {
+    parts = [numbers(), rail_page(), mortgage_page()]
+    shared = {k for i, a in enumerate(parts) for b in parts[i + 1:] for k in a.keys() & b.keys()}
+    if shared:  # a later page's value would silently replace an earlier one's
+        raise ValueError(f"Placeholder names used by more than one page: {sorted(shared)}")
+    values = {k: v for part in parts for k, v in part.items()} | {
         "error_bars": error_bars(), "region_bars": region_bars(),
         "chart_json": json.dumps(data, separators=(",", ":")),
         # Changes whenever the stylesheet does, so browsers don't keep an old copy.

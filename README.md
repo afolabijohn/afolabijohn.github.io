@@ -1,0 +1,28 @@
+# John Afolabi Oluwafisayo: data projects
+
+**Live site: [afolabijohn.github.io](https://afolabijohn.github.io/)**
+
+Each project starts with a question anyone might ask, answers it in a sentence, and then shows how I got there and what the answer can't tell you.
+
+| Page | Question | Code |
+|---|---|---|
+| [Loan checker](https://afolabijohn.github.io/loan-checker.html) | How do you spot a typo in a house price? | [loan-tape-data-quality](https://github.com/afolabijohn/loan-tape-data-quality) |
+| [Rail defects](https://afolabijohn.github.io/rail.html) | Which track is the rail defect on? | [rail-defect-localisation](https://github.com/afolabijohn/rail-defect-localisation) |
+
+## How the site is built
+
+No number is typed into a page by hand. Each project saves its results, and this repository turns them into pages.
+
+```bash
+python update_data.py   # copy each project's results/ into site_data/
+python build_site.py    # fill the templates in site_templates/ and write docs/
+python -m pytest -q     # check docs/ is up to date and the pages quote the results correctly
+```
+
+| Path | What it holds |
+|---|---|
+| `site_templates/` | The pages, with `{{placeholders}}` where numbers go |
+| `site_data/loan/`, `site_data/rail/` | Unchanged copies of each project's results |
+| `docs/` | The built site, served by GitHub Pages |
+
+The pages are plain HTML, CSS and JavaScript, with no framework, and they work in light and dark mode. Track layouts on the rail page are © OpenStreetMap contributors, under the Open Database Licence.

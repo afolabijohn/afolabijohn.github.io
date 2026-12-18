@@ -1,0 +1,36 @@
+"""Copy each project's saved results into site_data/, then rebuild with build_site.py.
+
+    python update_data.py [--loan PATH] [--rail PATH]
+
+The pages quote these files and nothing else, so every number on the site comes from
+a project's own results/ folder. By default the projects are cloned next to this one.
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+FILES = {
+    # github.com/afolabijohn/loan-tape-data-quality: run_evaluation.py,
+    # run_outlier_study.py and export_explainer.py write these.
+    "loan": ["headline.csv", "results.md", "band_w08_allowance_sweep.csv",
+             "outliers_clean_false_positives.csv", "outliers_clean_false_positives_by_region.csv",
+             "outliers_conventional.csv", "outliers_conventional_by_type.csv",
+             "outliers_masking.csv", "explainer.json"],
+    # github.com/afolabijohn/rail-defect-localisation: benchmark.py,
+    # junction_study.py and export_explainer.py write these.
+    "rail": ["benchmark_runs.csv", "junction_runs.csv", "junction_predictions.csv", "explainer.json"],
+}
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--loan", type=Path, default=ROOT.parent / "loan-dq")
+    parser.add_argument("--rail", type=Path, default=ROOT.parent / "rail-defect-localisation")
+    args = parser.parse_args()
+    for project, names in FILES.items():
+        source = getattr(args, project) / "results"
+        for name in names:
+            shutil.copyfile(source / name, ROOT / "site_data" / project / name)
+            print(f"Copied {source / name}")

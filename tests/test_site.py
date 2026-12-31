@@ -65,3 +65,28 @@ def test_calculator_formula_matches_the_python_one():
                          capture_output=True, text=True, check=True).stdout
     for page, python in zip(json.loads(out), costs.payment):
         assert abs(page - python) < 0.01
+
+
+def test_affordability_numbers():
+    n = build_site.affordability_page()
+    assert (n["h_1997"], n["h_2025"], n["h_share"], n["h_top"], n["h_top_2003"]) == ("3.55", "7.55", "90%", "Waltham Forest", "Burnley")
+    assert (n["h_eased"], n["h_areas_now"], n["h_missing"], n["h_total"]) == ("298 of 317", "317", "29", "318")
+
+
+def test_affordability_page_ranks_areas_like_the_python_analysis():
+    import re
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    page = (build_site.TEMPLATES / "affordability.html").read_text()
+    js = "\n".join(re.search(rf"function {f}\(.*?\}}\n(?=function|\n)", page, re.S).group(0) for f in ("yearsOfPay", "timesBigger", "rises"))
+    data = (build_site.AFFORD / "explainer.json").read_text()
+    out = subprocess.run(["node", "-e", f"{js}\nconst D={data};console.log(JSON.stringify(rises(D.areas,0,28).map(([i,t])=>[D.areas[i][0],t])))"],
+                         capture_output=True, text=True, check=True).stdout
+    python = pd.read_csv(build_site.AFFORD / "rises_1997_2025.csv")
+    result = json.loads(out)
+    assert len(result) == len(python)
+    for (name, times), row in zip(result, python.itertuples()):
+        assert row.area.startswith(name) and abs(times - row.times) < 1e-4

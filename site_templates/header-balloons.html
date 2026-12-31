@@ -1,0 +1,63 @@
+<script>
+// Affordability page header: homes carried out of reach by balloons. Each rope has one knot for
+// every year of local pay a typical home cost that year, so the height is this page's real data.
+{
+const D = JSON.parse(document.getElementById('data').textContent), LAST = D.years.length - 1;
+const INK = '#161616', RED = '#a82600', FILLS = ['#ffe680', '#fff', '#ffc9b5'];
+const PLACES = ['Blackpool', 'Waltham Forest', 'Manchester', 'Bristol', 'Birmingham', 'Brighton and Hove', 'Cardiff', 'Newcastle upon Tyne']   // chosen to spread across the country
+  .map(name => D.areas.find(a => a[0] === name)).map(a => ({ name: a[0], years: a[2].map((p, i) => p / a[3][i]) }));
+const TOP = Math.max(...PLACES.flatMap(p => p.years));
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
+let at = 0, rest = 0, clock = 0, back = false, dragX = null;
+
+const cost = p => { const i = Math.min(Math.floor(at), LAST - 1), t = at - i; return p.years[i] * (1 - t) + p.years[i + 1] * t; };
+function shown(v) {                                          // as many places as fit, cheapest first
+  const n = clamp(Math.floor(v.w * .9 / 100), 3, PLACES.length); return PLACES.slice(0, n).sort((a, b) => a.years[LAST] - b.years[LAST]);
+}
+function step(dt, v) {
+  clock += dt;
+  if (v.held && v.pointer && (dragX !== null || v.pointer[1] > v.top)) {       // dragging right moves time forwards
+    if (dragX !== null) at = clamp(at + (v.pointer[0] - dragX) / (v.w * .7) * LAST, 0, LAST);
+    dragX = v.pointer[0]; rest = 0; back = false; return;
+  }
+  dragX = null;
+  if (back) { at = Math.max(at - dt * 16, 0); if (!at) back = false; }          // quickly back down to 1997
+  else if (at < LAST) at = Math.min(at + dt * 3, LAST);
+  else if ((rest += dt) > 5) { rest = 0; back = true; }
+}
+function balloon(g, x, y, r, fill) {
+  g.fillStyle = fill; g.beginPath(); g.moveTo(x, y + r * 1.25); g.bezierCurveTo(x - r * .5, y + r, x - r, y + r * .45, x - r, y - r * .1);
+  g.arc(x, y - r * .1, r, Math.PI, 0); g.bezierCurveTo(x + r, y + r * .45, x + r * .5, y + r, x, y + r * 1.25); g.fill(); g.stroke();
+  g.beginPath(); g.arc(x - r * .1, y - r * .2, r * .6, Math.PI * 1.05, Math.PI * 1.4); g.stroke();
+}
+function person(g, x, ground, reach) {                       // looking up, one arm on the rope
+  g.lineWidth = 2.4; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, ground - 28, 5, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x, ground - 23); g.lineTo(x, ground - 10); g.moveTo(x - 5, ground); g.lineTo(x, ground - 10); g.lineTo(x + 5, ground);
+  g.moveTo(x, ground - 19); g.lineTo(x + 10, ground - 19 - reach); g.moveTo(x, ground - 19); g.lineTo(x - 7, ground - 13); g.stroke();
+}
+function paint(g, v) {
+  const ground = v.h - 94, unit = (ground - v.top - 104) / TOP, places = shown(v), col = v.w * .94 / places.length, year = D.years[Math.round(at)];
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.fillStyle = INK; g.globalAlpha = .1; g.font = `800 ${Math.min(v.w * .3, 230)}px ${v.font}`; g.fillText(year, v.w / 2, (v.top + ground) / 2 + 24); g.globalAlpha = 1;
+  g.fillRect(0, ground, v.w, 2.5);
+  places.forEach((p, k) => {
+    const x = v.w * .03 + col * (k + .5), pay = cost(p), sway = Math.sin(clock * .9 + k * 1.7) * Math.min(pay, 9) * .7, hx = x + sway, hy = ground - pay * unit - 4 + Math.sin(clock * 1.6 + k) * 1.6, far = pay >= 10;
+    g.strokeStyle = INK; g.lineWidth = 1.8;
+    const rope = t => [x + sway * t * t, ground + (hy - ground) * t];
+    g.beginPath(); for (let t = 0; t <= 1.001; t += .1) g.lineTo(...rope(t)); g.stroke();
+    g.fillStyle = INK; for (let n = 1; n <= pay; n++) { const [a, b] = rope(n / pay); g.beginPath(); g.arc(a, b, 2.8, 0, 7); g.fill(); }   // one knot per year of pay
+    person(g, x - 10, ground, Math.sin(clock * 2 + k) * 2);
+    const count = clamp(Math.round(pay / 2) + 1, 2, 8), roof = hy - 40;           // more balloons the higher it goes
+    g.lineWidth = 1.2; const spots = Array.from({ length: count }, (_, b) => { const side = (b - (count - 1) / 2) * 11; return [hx + side + sway * .3, roof - 26 - (b % 2) * 13 + Math.abs(side) * .25]; });
+    g.beginPath(); for (const [a, b] of spots) { g.moveTo(hx, roof + 2); g.lineTo(a, b + 11); } g.stroke();
+    g.lineWidth = 1.8; spots.forEach(([a, b], n) => balloon(g, a, b, 9.5, FILLS[(n + k) % 3]));
+    g.save(); g.translate(hx, hy); g.rotate(sway * .012); g.lineWidth = 2.5; g.fillStyle = far ? '#ffc9b5' : '#ffe680'; g.strokeStyle = far ? RED : INK;
+    g.beginPath(); g.rect(-15, -24, 30, 24); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-21, -23); g.lineTo(0, -41); g.lineTo(21, -23); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 1.8; g.strokeRect(-10, -18, 7, 7); g.strokeRect(2, -16, 8, 16); g.restore();
+    const text = `${pay.toFixed(1)} years`; g.font = `800 15px ${v.font}`; g.fillStyle = far ? RED : INK; g.fillText(text, x, ground + 34);
+    g.font = `600 ${col < 105 ? 11 : 13}px ${v.font}`; g.fillStyle = INK; g.fillText(p.name, x, ground + 16);
+  });
+}
+headerScene({ step, paint });
+}
+</script>

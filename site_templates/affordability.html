@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where homes became less affordable</title>
+<meta name="description" content="How many years of local pay a typical home costs, in {{h_areas_now}} areas of England and Wales since 1997. Look up your own area. Official ONS data.">
+<link rel="stylesheet" href="style.css?v={{css_version}}">
+</head>
+<body>
+<header class="band yellow scene coaster balloons"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  <a class="nav" href="index.html">All projects</a>
+  <h1>Where have homes become less affordable?</h1>
+  <p class="lead">Everywhere in England and Wales that can be compared. In 1997 a typical home cost {{h_1997}} years of a typical full-time worker’s pay. In 2025 it cost {{h_2025}}. But {{h_share}} of that rise had happened by 2007.</p>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>One knot in the rope = one year of local pay. Drag to change the year.</span></div></header>
+<main>
+<section class="band"><div class="in">
+  <h2>What happened in your area?</h2>
+  <div class="two try">
+    <div>
+      <label>Choose an area<select id="area"></select></label>
+      <div aria-live="polite">
+        <p class="big" id="nowBig"></p>
+        <p class="lead" id="areaSays"></p>
+        <p id="areaWhy"></p>
+      </div>
+    </div>
+    <div>
+      <div class="key" aria-hidden="true"><span><i class="k ln"></i><b id="keyArea"></b></span><span><i class="k ln bank"></i>England and Wales</span></div>
+      <div class="plot" id="linePlot"><canvas id="lc" role="img" aria-label="Line chart of how many years of local pay a typical home cost each year, for the chosen area and for England and Wales. The numbers are in the table below."></canvas><div class="tip" hidden></div></div>
+      <details class="numbers"><summary>Show the numbers</summary><div id="lineTable"></div></details>
+    </div>
+  </div>
+  <p class="note">Years of pay = the middle price of homes sold, divided by the middle full-time pay before tax of people who work in the area.</p>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>The answer depends on “since when?”</h2>
+  <p>Each dot is one area. Dots to the right of the line became less affordable; dots to the left, more affordable. Coloured dots are the 10 biggest rises. Move the starting year and watch them change places.</p>
+  <div class="try since">
+    <label>Compare 2025 with <output id="sinceOut"></output><input id="since" type="range" min="1997" max="2021" step="1" value="1997"></label>
+  </div>
+  <div class="tabs" role="group" aria-label="Starting years to try">
+    <button data-y="1997">1997</button><button data-y="2003">2003</button><button data-y="2007">2007</button><button data-y="2021">2021</button>
+  </div>
+  <p class="lead" id="sinceSays" aria-live="polite"></p>
+  <div class="plot" id="dotPlot"><canvas id="dc" role="img" aria-label="Dot plot of how many times bigger each area's years of pay became, grouped by region. The 10 biggest rises are in the table below."></canvas><div class="tip" hidden></div></div>
+  <details class="numbers"><summary>Show the 10 biggest rises and falls</summary><div id="sinceTable"></div></details>
+  <p class="note">London’s prices took off first, and cheaper areas caught up later. So measured from 1997, London dominates; measured from 2003, the biggest rise is {{h_top_2003}}.</p>
+</div></section>
+
+<section class="band rule"><div class="in two">
+  <div>
+    <h2>Most of the damage was done by 2007</h2>
+    <p>Between 1997 and 2007 the cost of a home, in years of pay, roughly doubled in every region. Since then the middle area has barely changed ({{h_late}} times), while London’s middle area rose {{h_late_london}} times and the North East’s fell.</p>
+    <p>Since 2021 homes have become more affordable in {{h_eased}} areas. That isn’t because prices crashed: in the middle area they rose {{h_recent_price}}, but pay rose {{h_recent_pay}}.</p>
+  </div>
+  <figure style="margin:0">
+    <h3>Years of pay a typical home costs</h3>
+    <p class="note">England and Wales</p>
+    <div class="regions years">
+{{h_national_bars}}
+    </div>
+  </figure>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What I predicted before running it</h2>
+  <p>I committed these, and the code that scores them, before downloading the data, so I couldn’t move the goalposts.</p>
+  <ul class="plain">
+{{h_predictions}}
+  </ul>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What this can’t tell you</h2>
+  <ul class="plain">
+    <li><strong>It isn’t the whole UK.</strong> The data covers England and Wales only.</li>
+    <li><strong>{{h_missing}} of {{h_total}} areas can’t be compared with 1997.</strong> Most are councils that were later merged, such as Cornwall and County Durham, and have no early pay figures.</li>
+    <li><strong>One area over a few years can mislead.</strong> Local pay comes from a survey, so it jumps around. Trust the long run and the regions more.</li>
+    <li><strong>It uses pay where people work, not where they live.</strong> In commuter areas, many buyers earn more elsewhere.</li>
+    <li><strong>Pay in 1997 and 1998 was estimated from weekly wages.</strong> Starting in 1999 instead gives the same answer to every prediction.</li>
+    <li><strong>It leaves out mortgage rates, deposits and rent.</strong> See <a href="mortgage.html">what a rate rise does to a mortgage</a>.</li>
+  </ul>
+  <p style="margin-top:24px"><a class="go" href="https://github.com/afolabijohn/house-price-affordability">See the code</a></p>
+  <p class="note">Source: Office for National Statistics, <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/housing/datasets/ratioofhousepricetoworkplacebasedearningslowerquartileandmedian">House price to workplace-based earnings ratio</a>, March 2026. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+</div></section>
+</main>
+<script id="data" type="application/json">{{h_json}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), Y = D.years, END = Y.length - 1;
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const [NAME, REGION, PRICE, PAY] = [0, 1, 2, 3];
+
+// The same sums as affordability/analysis.py; tests/test_site.py checks they agree.
+function yearsOfPay(price, pay) { return price && pay ? price / pay : null; }
+function timesBigger(area, start, end) {
+  const a = yearsOfPay(area[2][start], area[3][start]), b = yearsOfPay(area[2][end], area[3][end]);
+  return a && b ? b / a : null;
+}
+function rises(areas, start, end) {      // [area number, times bigger], biggest first
+  return areas.map((a, i) => [i, timesBigger(a, start, end)]).filter(r => r[1]).sort((p, q) => q[1] - p[1]);
+}
+
+// Shared drawing helpers
+function colours() {
+  const probe = document.createElement('i'); document.body.append(probe);
+  const col = v => { probe.style.color = `var(--${v})`; return getComputedStyle(probe).color; };
+  const c = { ink: col('ink'), soft: col('soft'), line: col('line'), mute: col('mute'), flag: col('flag'), bg: col('bg'), dot: col('dot') };
+  probe.remove(); return c;
+}
+function setup(canvas, h) {
+  const w = canvas.clientWidth, ratio = devicePixelRatio || 1;
+  canvas.style.height = h + 'px'; canvas.width = w * ratio; canvas.height = h * ratio;
+  const g = canvas.getContext('2d'); g.scale(ratio, ratio);
+  g.font = '13px ' + getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
+  return [g, w];
+}
+function showTip(plot, x, y, text, width) {
+  const tip = plot.querySelector('.tip'); tip.hidden = false; tip.textContent = text;
+  tip.style.left = Math.max(0, Math.min(x - 110, width - 220)) + 'px'; tip.style.top = y + 'px';
+}
+const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const pounds = n => '£' + n.toLocaleString('en-GB');
+const table = (heads, rows) => `<table><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+// 1. Pick an area
+const FROM_1997 = rises(D.areas, 0, END), pickBox = $('area');
+let chosen = FROM_1997[0][0], lineHover = null;
+D.regions.forEach((region, r) => {
+  const group = document.createElement('optgroup'); group.label = region;
+  D.areas.forEach((a, i) => { if (a[REGION] === r) group.append(new Option(a[NAME], i)); });
+  pickBox.append(group);
+});
+pickBox.value = chosen;
+const ratios = a => Y.map((_, i) => yearsOfPay(a[PRICE][i], a[PAY][i]));
+const national = Y.map((_, i) => yearsOfPay(D.national[0][i], D.national[1][i]));
+
+function drawLine() {
+  const canvas = $('lc'), c = colours(), h = canvas.clientWidth < 500 ? 280 : 340, [g, w] = setup(canvas, h), v = ratios(D.areas[chosen]);
+  const max = Math.ceil(Math.max(...v, ...national) / 2) * 2, gap = max > 20 ? 10 : max > 10 ? 4 : 2, left = 30, right = 40, top = 12, bottom = h - 26;
+  const x = i => left + i / END * (w - left - right), y = r => bottom - r / max * (bottom - top);
+  for (let t = 0; t <= max; t += gap) {
+    g.fillStyle = c.line; g.fillRect(left, Math.round(y(t)), w - left - right, 1);
+    g.fillStyle = c.soft; g.textAlign = 'right'; g.fillText(t, left - 8, y(t));
+  }
+  g.textAlign = 'center'; for (const t of [1997, 2007, 2016, 2025]) g.fillText(t, x(t - Y[0]), bottom + 15);
+  for (const [s, colour, width, dash] of [[national, c.mute, 2, [6, 4]], [v, c.flag, 3, []]]) {
+    g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.lineJoin = 'round'; g.beginPath();
+    let pen = false; s.forEach((r, i) => { if (r) { pen ? g.lineTo(x(i), y(r)) : g.moveTo(x(i), y(r)); } pen = !!r; }); g.stroke();
+  }
+  g.setLineDash([]);
+  let a = y(v[END]), b = y(national[END]); if (Math.abs(a - b) < 16) { const mid = (a + b) / 2, up = a <= b ? -8 : 8; a = mid + up; b = mid - up; }   // keep the end labels apart
+  g.textAlign = 'left'; g.fillStyle = c.soft; g.fillText(national[END].toFixed(1), w - right + 8, b);
+  g.fillStyle = c.ink; g.font = g.font.replace('13px', '700 14px'); g.fillText(v[END].toFixed(1), w - right + 8, a);
+  if (lineHover !== null) {
+    g.fillStyle = c.soft; g.fillRect(Math.round(x(lineHover)), top, 1, bottom - top);
+    for (const [s, colour] of [[national, c.mute], [v, c.flag]]) if (s[lineHover]) { g.beginPath(); g.arc(x(lineHover), y(s[lineHover]), 5, 0, 7); g.fillStyle = colour; g.fill(); g.lineWidth = 2; g.strokeStyle = c.bg; g.stroke(); }
+  }
+  canvas._x = x; canvas._w = w; canvas._from = p => Math.round((p - left) / (w - left - right) * END);
+}
+$('lc').onpointermove = e => {
+  const canvas = $('lc'), i = canvas._from(e.clientX - canvas.getBoundingClientRect().left); if (i < 0 || i > END) return;
+  lineHover = i; drawLine(); const r = ratios(D.areas[chosen])[i];
+  showTip($('linePlot'), canvas._x(i), 8, `${Y[i]}: ${D.areas[chosen][NAME]} ${r ? r.toFixed(1) + ' years' : 'no figure'}, England and Wales ${national[i].toFixed(1)}`, canvas._w);
+};
+$('lc').onpointerleave = () => { lineHover = null; drawLine(); $('linePlot').querySelector('.tip').hidden = true; };
+
+function sayArea() {
+  const a = D.areas[chosen], v = ratios(a), first = v.findIndex(Boolean), rank = FROM_1997.findIndex(r => r[0] === chosen) + 1, n = FROM_1997.length;
+  $('keyArea').textContent = a[NAME];
+  $('nowBig').textContent = v[END].toFixed(1) + ' years of pay';
+  $('areaSays').textContent = `That’s what a typical home in ${a[NAME]} cost in 2025. In ${Y[first]} it was ${v[first].toFixed(1)}.`;
+  const place = rank === 1 ? 'the biggest rise' : rank === n ? 'the smallest rise' : rank <= n / 2 ? `the ${ordinal(rank)} biggest rise` : `the ${ordinal(n - rank + 1)} smallest rise`;
+  $('areaWhy').textContent = `Prices went up ${(a[PRICE][END] / a[PRICE][first]).toFixed(1)} times, to ${pounds(a[PRICE][END])}. Pay went up ${(a[PAY][END] / a[PAY][first]).toFixed(1)} times, to ${pounds(a[PAY][END])}. `
+    + (rank ? `That makes it ${place} of the ${n} areas with figures back to 1997.` : `There are no pay figures here before ${Y[first]}, so it can’t be ranked with the rest.`);
+  $('lineTable').innerHTML = table(['Year', 'Home', 'Pay', 'Years of pay'], Y.map((y, i) => [y, a[PRICE][i] ? pounds(a[PRICE][i]) : '', a[PAY][i] ? pounds(a[PAY][i]) : 'no figure', v[i] ? v[i].toFixed(1) : '']));
+}
+pickBox.onchange = () => { chosen = +pickBox.value; sayArea(); drawLine(); drawDots(); };
+
+// 2. Since when?
+const LOW = .5, HIGH = 4.25, order = D.regions.map((_, r) => r).sort((p, q) => middle(q) - middle(p));   // regions with the biggest rise since 1997 on top
+function middle(r) { const t = FROM_1997.filter(([i]) => D.areas[i][REGION] === r).map(x => x[1]); return t[Math.floor(t.length / 2)]; }
+const spot = D.areas.map(() => null); let moving = 0, dotHover = null, current = [];
+const jitter = i => ((i * 7919) % 13) / 12 - .5;            // spreads dots up and down within a row; no meaning
+
+function drawDots() {
+  const canvas = $('dc'), c = colours(), narrow = canvas.clientWidth < 640, row = narrow ? 48 : 38, top = 26, h = top + row * D.regions.length + 30, [g, w] = setup(canvas, h);
+  const left = narrow ? 8 : 190, right = 12, x = t => left + (t - LOW) / (HIGH - LOW) * (w - left - right), y = (r, i) => top + order.indexOf(r) * row + (narrow ? 31 : row / 2) + jitter(i) * (narrow ? 18 : 20);
+  g.textAlign = 'center';
+  for (const t of [1, 2, 3, 4]) { g.fillStyle = t === 1 ? c.ink : c.line; g.fillRect(Math.round(x(t)) - (t === 1 ? 1 : 0), top, t === 1 ? 2 : 1, h - top - 26); g.fillStyle = c.soft; g.fillText(t === 1 ? 'No change' : `${t} times`, x(t), h - 12); }
+  g.textAlign = 'left'; g.fillText('Less affordable →', x(1) + 8, 11); if (!narrow) { g.textAlign = 'right'; g.fillText('← More', x(1) - 8, 11); }
+  for (const r of order) {
+    const at = top + order.indexOf(r) * row; g.fillStyle = c.line; g.fillRect(0, at, w, 1);
+    g.textAlign = 'left'; if (narrow) { const label = D.regions[r]; g.fillStyle = c.bg; g.fillRect(left + 0, at + 4, g.measureText(label).width + 6, 16); } g.fillStyle = c.ink; g.fillText(D.regions[r], narrow ? left : 0, at + (narrow ? 12 : row / 2));
+  }
+  const top10 = new Set(current.slice(0, 10).map(r => r[0]));
+  for (const pass of [0, 1]) D.areas.forEach((a, i) => {
+    if (spot[i] === null || top10.has(i) !== !!pass) return;
+    g.beginPath(); g.arc(x(spot[i]), y(a[REGION], i), pass ? 6 : 4.5, 0, 7); g.globalAlpha = pass ? 1 : .9; g.fillStyle = pass ? c.flag : c.mute; g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = c.bg; g.stroke();
+  });
+  for (const i of new Set([chosen, dotHover])) if (i !== null && spot[i] !== null) {          // ring the chosen area
+    const a = D.areas[i], px = x(spot[i]), py = y(a[REGION], i); g.lineWidth = 2.5; g.strokeStyle = c.ink; g.beginPath(); g.arc(px, py, 9, 0, 7); g.stroke();
+    if (i === chosen) { g.font = g.font.replace(/^.*?px/, '700 13px'); const tw = g.measureText(a[NAME]).width, side = px + tw + 20 < w; g.textAlign = side ? 'left' : 'right'; g.lineWidth = 4; g.strokeStyle = c.bg; g.strokeText(a[NAME], px + (side ? 14 : -14), py); g.fillStyle = c.ink; g.fillText(a[NAME], px + (side ? 14 : -14), py); }
+  }
+  canvas._x = x; canvas._y = y; canvas._w = w;
+}
+function near(e) {
+  const canvas = $('dc'), b = canvas.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top; let best = null, far = 18;
+  D.areas.forEach((a, i) => { if (spot[i] === null) return; const d = Math.hypot(canvas._x(spot[i]) - mx, canvas._y(a[REGION], i) - my); if (d < far) { far = d; best = i; } });
+  return best;
+}
+$('dc').onpointermove = e => {
+  const i = near(e), canvas = $('dc'); if (i !== dotHover) { dotHover = i; drawDots(); }
+  canvas.style.cursor = i === null ? '' : 'pointer';
+  if (i === null) { $('dotPlot').querySelector('.tip').hidden = true; return; }
+  const a = D.areas[i], s = +$('since').value - Y[0], v = ratios(a);
+  showTip($('dotPlot'), canvas._x(spot[i]), canvas._y(a[REGION], i) + 14, `${a[NAME]}: ${v[s].toFixed(1)} years of pay in ${Y[s]}, ${v[END].toFixed(1)} in 2025`, canvas._w);
+};
+$('dc').onpointerleave = () => { dotHover = null; drawDots(); $('dotPlot').querySelector('.tip').hidden = true; };
+$('dc').onclick = e => { const i = near(e); if (i !== null) { chosen = i; pickBox.value = i; sayArea(); drawLine(); drawDots(); } };
+
+function since(jump) {
+  const year = +$('since').value, s = year - Y[0]; current = rises(D.areas, s, END);
+  const worse = current.filter(r => r[1] > 1).length, top = D.areas[current[0][0]], london = current.slice(0, 10).filter(r => D.regions[D.areas[r[0]][REGION]] === 'London').length;
+  $('sinceOut').textContent = year;
+  document.querySelectorAll('[data-y]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.y === year));
+  $('sinceSays').textContent = `Since ${year}, homes became less affordable in ${worse} of ${current.length} areas. Biggest rise: ${top[NAME]}. ${london ? london : 'None'} of the 10 biggest ${london === 1 ? 'is' : 'are'} in London.`;
+  const line = ([i, t]) => [D.areas[i][NAME], D.regions[D.areas[i][REGION]], ratios(D.areas[i])[s].toFixed(1), ratios(D.areas[i])[END].toFixed(1), t.toFixed(2)];
+  const heads = ['Area', 'Region', year, 2025, 'Times bigger'];
+  $('sinceTable').innerHTML = '<p>Biggest rises</p>' + table(heads, current.slice(0, 10).map(line)) + '<p style="margin-top:18px">Smallest rises, or biggest falls</p>' + table(heads, current.slice(-10).reverse().map(line));
+  const goal = D.areas.map(() => null); for (const [i, t] of current) goal[i] = t;
+  const from = spot.slice(), run = ++moving, began = performance.now();
+  (function glide(now) {                                    // dots slide to their new places
+    if (run !== moving) return;
+    const p = jump || calm.matches ? 1 : Math.min((now - began) / 450, 1), e = 1 - (1 - Math.max(p, 0)) ** 3;
+    goal.forEach((t, i) => spot[i] = t === null ? null : from[i] === null ? t : from[i] + (t - from[i]) * e);
+    drawDots(); if (p < 1) requestAnimationFrame(glide);
+  })(began);
+}
+$('since').oninput = () => since(false);
+document.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { $('since').value = b.dataset.y; since(false); });
+
+sayArea(); since(true);
+const sizes = new ResizeObserver(() => { drawLine(); drawDots(); }); sizes.observe($('linePlot')); sizes.observe($('dotPlot'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawLine(); drawDots(); });
+}
+</script>
+{{header_scene}}
+{{header_balloons}}
+</body>
+</html>

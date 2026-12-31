@@ -121,3 +121,11 @@ header .in{position:relative}
 .jobs h3{margin-top:0}
 .jobs p{margin-top:0}
 @media(max-width:700px){.jobs li{grid-template-columns:1fr}}
+
+/* affordability page */
+.balloons{padding-bottom:410px}
+.years{--who:11em}
+.since{max-width:560px;margin-top:20px}
+.since input,.band:not(.yellow) .try input{accent-color:var(--flag)}
+#sinceTable p{margin:0 0 4px;font-weight:600}
+@media(max-width:720px){.years{--who:9em}}

@@ -1,6 +1,6 @@
 """Copy each project's saved results into site_data/, then rebuild with build_site.py.
 
-    python update_data.py [--loan PATH] [--rail PATH] [--mortgage PATH]
+    python update_data.py [--loan PATH] [--rail PATH] [--mortgage PATH] [--affordability PATH]
 
 The pages quote these files and nothing else, so every number on the site comes from
 a project's own results/ folder. By default the projects are cloned next to this one.
@@ -25,6 +25,8 @@ FILES = {
     # github.com/afolabijohn/mortgage-rate-rises: run_analysis.py writes these.
     "mortgage": ["point_rise_costs.csv", "shocks_2-year.csv", "shocks_5-year.csv", "predictions.csv",
                  "biggest_jumps.csv", "cycle_peaks.csv", "explainer.json"],
+    # github.com/afolabijohn/house-price-affordability: run_analysis.py writes these.
+    "affordability": ["summary.json", "periods.csv", "rises_1997_2025.csv", "robustness.csv", "predictions.csv", "explainer.json"],
 }
 
 if __name__ == "__main__":
@@ -32,6 +34,7 @@ if __name__ == "__main__":
     parser.add_argument("--loan", type=Path, default=ROOT.parent / "loan-dq")
     parser.add_argument("--rail", type=Path, default=ROOT.parent / "rail-defect-localisation")
     parser.add_argument("--mortgage", type=Path, default=ROOT.parent / "mortgage-rates")
+    parser.add_argument("--affordability", type=Path, default=ROOT.parent / "house-price-affordability")
     args = parser.parse_args()
     for project, names in FILES.items():
         source = getattr(args, project) / "results"

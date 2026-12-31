@@ -29,9 +29,10 @@ RAIL_JUNCTIONS = RAIL_DATA / "junction_runs.csv"
 RAIL_PREDICTIONS = RAIL_DATA / "junction_predictions.csv"
 RAIL_EXPLAINER = RAIL_DATA / "explainer.json"
 MORTGAGE = SITE_DATA / "mortgage"  # from mortgage-rate-rises' results/
+AFFORD = SITE_DATA / "affordability"  # from house-price-affordability's results/
 NEAR, HMM = "Nearest track", "HMM (Viterbi)"
 RAIL_MAIN_NOISE = 8.0
-PAGES = ["index.html", "loan-checker.html", "rail.html", "mortgage.html", "style.css"]
+PAGES = ["index.html", "loan-checker.html", "rail.html", "mortgage.html", "affordability.html", "style.css"]
 OLD, NEW = "global_z_raw", "segment_robust_log"  # v1 (dissertation) and rule A01
 
 PLAIN_NAMES = {  # error type -> (what a reader would call it, example)
@@ -270,11 +271,70 @@ def mortgage_page() -> dict[str, str]:
     }
 
 
+AFFORD_PLAIN = {  # the prediction keys in affordability/predictions.csv, in plain English
+    "everywhere_worse": "Homes would be less affordable in every area in 2025 than in 1997.",
+    "london_top_ten": "At least 5 of the 10 biggest rises would be in London.",
+    "north_east_least": "The North East would have the smallest rise of any region.",
+    "gap_wider": "The gap between expensive and cheap areas would be wider.",
+    "london_eased": "More than half of London would be more affordable than in 2015.",
+    "london_biggest_falls": "At least 5 of the 10 biggest falls since 2021 would be in London.",
+}
+
+
+def plain_bars(rows: list[tuple[str, float]], coloured: set[int]) -> str:
+    top = max(v for _, v in rows)
+    return "\n".join(f'<div class="bar {"new" if i in coloured else "old"}"><span class="who">{html.escape(name)}</span><span class="track">'
+                     f'<i style="width:{v / top * 100:.1f}%"></i></span><b>{v:.1f}</b></div>' for i, (name, v) in enumerate(rows))
+
+
+def affordability_page() -> dict[str, str]:
+    """Figures for the affordability page and its homepage card (all named h_...)."""
+    s = json.loads((AFFORD / "summary.json").read_text())
+    data = json.loads((AFFORD / "explainer.json").read_text())
+    rises = pd.read_csv(AFFORD / "rises_1997_2025.csv")
+    _, late, recent = pd.read_csv(AFFORD / "periods.csv").itertuples(index=False)
+    checks = pd.read_csv(AFFORD / "robustness.csv").set_index("version")
+    p = pd.read_csv(AFFORD / "predictions.csv")
+    n = s["national"]  # rounded to 2 decimals by ONS; bars use the unrounded figures, as the page's charts do
+    exact = {str(y): price / pay for y, price, pay in zip(data["years"], *data["national"])}
+    grew = pd.DataFrame([(region, price[10] / pay[10] / (price[0] / pay[0])) for _, region, price, pay in data["areas"] if pay[0]],
+                        columns=["region", "times"]).groupby("region").times.median()  # 1997 to 2007
+    if set(p.key) != set(AFFORD_PLAIN):
+        raise ValueError("AFFORD_PLAIN does not match the predictions in site_data/affordability/")
+    start = {y: checks[checks.index.str.startswith(f"Start in {y}")].iloc[0] for y in (1999, 2003)}
+    claims = {
+        "every area got worse": (rises.times > 1).all(),
+        "every region's middle area roughly doubled by 2007": len(grew) == 10 and grew.between(1.9, 2.3).all(),
+        "the middle area has barely changed since 2007": abs(late.middle_times - 1) < .1,
+        "the North East became more affordable since 2007": late.north_east_middle_times < 1,
+        "starting in 1999 changes no prediction": (start[1999][p.key] == checks.iloc[0][p.key]).all(),
+    }
+    wrong = [claim for claim, true in claims.items() if not true]
+    if wrong:
+        raise ValueError(f"No longer true on the affordability page: {wrong}")
+    first, last = rises.iloc[0], rises.iloc[-1]
+    return {
+        "h_1997": f"{n['1997']:.2f}", "h_2025": f"{n['2025']:.2f}",
+        "h_share": whole_pct((n["2007"] - n["1997"]) / (n["2025"] - n["1997"])),
+        "h_areas_now": str(len(data["areas"])), "h_total": str(s["areas_total"]), "h_missing": str(len(s["missing_1997"])),
+        "h_top": first.area, "h_top_2003": start[2003].biggest_rise,
+        "h_late": f"{late.middle_times:.2f}", "h_late_london": f"{late.london_middle_times:.2f}",
+        "h_eased": f"{s['eased_since_2021']} of {s['compared_since_2021']}",
+        "h_recent_price": whole_pct(recent.price_times - 1), "h_recent_pay": whole_pct(recent.earnings_times - 1),
+        "h_national_bars": plain_bars([(y, exact[y]) for y in ("1997", "2007", "2021", "2025")], {3}),
+        "h_card_bars": plain_bars([("England & Wales, 1997", exact["1997"]), ("England & Wales, 2007", exact["2007"]), ("England & Wales, 2025", exact["2025"]),
+                                   (f"{first.area}, 2025", first.ratio_end), (f"{last.area}, 2025", last.ratio_end)], {2, 3, 4}),
+        "h_predictions": "\n".join(f'    <li><strong>{AFFORD_PLAIN[r.key]}</strong> {"Held" if r.held else "Did not hold"}: '
+                                   f'{html.escape(r.evidence)}.</li>' for r in p.itertuples()),
+        "h_json": json.dumps(data, separators=(",", ":")).replace("</", "<\\/"),
+    }
+
+
 def render() -> dict[str, str]:
     data = json.loads(LOAN_EXPLAINER.read_text())
     if data["oldLow"] >= 0:
         raise ValueError("The page says the old method's lower limit is below £0; that is no longer true")
-    parts = [numbers(), rail_page(), mortgage_page()]
+    parts = [numbers(), rail_page(), mortgage_page(), affordability_page()]
     shared = {k for i, a in enumerate(parts) for b in parts[i + 1:] for k in a.keys() & b.keys()}
     if shared:  # a later page's value would silently replace an earlier one's
         raise ValueError(f"Placeholder names used by more than one page: {sorted(shared)}")
@@ -286,6 +346,7 @@ def render() -> dict[str, str]:
         # The animated scenes in the yellow headers.
         "header_numbers": (TEMPLATES / "header-numbers.html").read_text().strip(),
         "header_scene": (TEMPLATES / "header-scene.html").read_text(),
+        "header_balloons": (TEMPLATES / "header-balloons.html").read_text(),
         "header_coaster": (TEMPLATES / "header-coaster.html").read_text(),
         "header_street": (TEMPLATES / "header-street.html").read_text(),
         "header_train": (TEMPLATES / "header-train.html").read_text().replace(

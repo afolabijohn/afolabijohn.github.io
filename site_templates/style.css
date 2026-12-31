@@ -111,9 +111,13 @@ header .in{position:relative}
 .coaster:active{cursor:grabbing}
 .coaster .in{user-select:text;-webkit-user-select:text;cursor:auto}
 
-/* about and contact, at the end of the homepage */
+/* about, experience, skills and contact, at the end of the homepage */
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .contact strong{display:inline-block;min-width:5em}
 .contact a{color:inherit;display:inline-block;padding:8px 0;overflow-wrap:anywhere}
 .yellow a.go{background:#161616;color:#fff}
-#about ul+h3{margin-top:28px}
+.jump{display:flex;flex-wrap:wrap;gap:10px}
+.jobs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px clamp(20px,4vw,56px);padding:22px 0}
+.jobs h3{margin-top:0}
+.jobs p{margin-top:0}
+@media(max-width:700px){.jobs li{grid-template-columns:1fr}}

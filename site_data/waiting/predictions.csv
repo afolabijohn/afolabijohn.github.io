@@ -1,0 +1,7 @@
+key,held,evidence
+place_matters,True,1.67 times longer in a slow area than a fast one
+treatment_matters_more,True,"3.00 times between specialties, 1.67 between areas"
+not_just_the_mix,True,91% of the gap between areas remains
+finished_shorter,True,"10.3 weeks for people who finished, 12.1 for people still waiting"
+admission_longer,False,"13.4 weeks with a hospital admission, 9.6 without"
+slow_stay_slow,True,26 of the 37 slowest hospitals

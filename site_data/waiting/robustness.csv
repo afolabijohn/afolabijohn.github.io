@@ -1,0 +1,6 @@
+version,areas,area_gap,place_matters,treatment_matters_more,not_just_the_mix,finished_shorter,admission_longer,slow_stay_slow
+Main,106,1.67,Held,Held,Held,Held,Did not hold,Held
+Leave out areas with missing hospitals,100,1.69,Held,Held,Held,Held,Did not hold,Held
+Include patients with no English commissioner,106,1.67,Held,Held,Held,Held,Did not hold,Held
+Use the 36 wider NHS areas (ICBs),36,1.48,Did not hold,Held,Held,Held,Did not hold,Held
+"Only NHS trusts, no private clinics",106,1.75,Held,Held,Held,Held,Did not hold,Held

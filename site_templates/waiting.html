@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How long will I really wait for NHS treatment?</title>
+<meta name="description" content="How long people really waited for NHS treatment in England, by area and by treatment. Look up your own. Official NHS England data, October 2026.">
+<link rel="stylesheet" href="style.css?v={{css_version}}">
+</head>
+<body>
+<header class="band yellow scene coaster rooms"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  <a class="nav" href="index.html">All projects</a>
+  <h1>How long will I really wait for NHS treatment?</h1>
+  <p class="lead">Half the people who finished waiting in October 2026 waited about {{w_middle_whole}} weeks or less. One in ten waited more than {{w_nine_whole}}. It depends on where you live, and even more on what you need.</p>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Each person stands for 1 in 10 patients. Drag to change the week.</span></div></header>
+<main>
+<section class="band"><div class="in">
+  <h2>How long did people like you wait?</h2>
+  <div class="two try">
+    <div>
+      <label>Where do you live?<select id="area"></select></label>
+      <label>What do you need?<select id="need"></select></label>
+      <div aria-live="polite">
+        <p class="big" id="midBig"></p>
+        <p class="lead" id="says"></p>
+        <p id="compare"></p>
+        <p class="note" id="warn" hidden>Some of this area’s hospitals sent no data, so this covers only some of its patients.</p>
+      </div>
+    </div>
+    <div>
+      <h3>20 typical people, and how long each waited</h3>
+      <div class="plot" id="peoplePlot"><canvas id="pc" role="img" aria-label="Dot plot of 20 typical people's waits in weeks, for the chosen area and treatment, above the same for the whole of England. The numbers are in the table below."></canvas></div>
+      <details class="numbers"><summary>Show the numbers</summary><div id="peopleTable"></div></details>
+    </div>
+  </div>
+  <p class="note">A wait runs from referral until treatment starts, or until it’s decided that none is needed. These are people who finished waiting in October 2026, not a forecast.</p>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>Is it a postcode lottery?</h2>
+  <p>Each dot is one of {{w_areas}} local NHS areas, placed by its typical wait. Maybe slow areas just treat more of the slow things? Press the second button to give every area the same mix of treatments, and see how little changes.</p>
+  <div class="tabs" role="group" aria-label="Which comparison to show">
+    <button data-same="0">As it really is</button><button data-same="1">Same mix of treatments</button>
+  </div>
+  <p class="lead" id="gapSays" aria-live="polite"></p>
+  <div class="plot" id="dotPlot"><canvas id="dc" role="img" aria-label="Dot plot of the typical wait in every local NHS area. The fastest and slowest are in the table below."></canvas><div class="tip" hidden></div></div>
+  <details class="numbers"><summary>Show the 10 fastest and slowest areas</summary><div id="areaTable"></div></details>
+  <p class="note">“Slow” and “fast” here mean the 10th slowest and 10th fastest areas in every 100, so one unusual place can’t decide the answer. Hollow dots are areas where some hospitals sent no data.</p>
+</div></section>
+
+<section class="band rule"><div class="in two">
+  <div>
+    <h2>What you need matters more than where you live</h2>
+    <p>The gap between slow and fast treatments is {{w_specialty_gap}} times. Between areas it’s {{w_area_gap}} times.</p>
+    <p>Going into hospital for treatment adds to the wait: {{w_admitted}} weeks for people who were admitted, {{w_nonadmitted}} for people who weren’t.</p>
+    <p>Slow hospitals tend to stay slow. Of the {{w_slow_total}} slowest a year ago, {{w_slow_still}} are still among the slowest.</p>
+  </div>
+  <figure style="margin:0">
+    <h3>Typical wait in weeks, by treatment</h3>
+    <div class="regions needs">
+{{w_specialty_bars}}
+    </div>
+  </figure>
+</div></section>
+
+<section class="band rule"><div class="in two">
+  <div>
+    <h2>The number on the news answers a different question</h2>
+    <p>The official target counts people <strong>still in the queue</strong>: 92% should have waited no more than 18 weeks. It was last met in {{w_last_met}}. In October 2026 it was {{w_within_18}}.</p>
+    <p>But people in the queue haven’t finished waiting. Counting their waits so far is like asking runners how long the race takes while they’re still running.</p>
+    <p>Over the last year, the typical wait in the queue fell from {{w_queue_ago}} to {{w_queue_now}} weeks. For people who finished, it went up slightly, from {{w_done_ago}} to {{w_done_now}}. That can be good news: when hospitals treat the people who have waited longest, their long waits get counted.</p>
+  </div>
+  <div>
+    <h3>People in the queue who had waited 18 weeks or less</h3>
+    <div class="plot" id="histPlot"><canvas id="hc" role="img" aria-label="Line chart of the share of people in the queue who had waited 18 weeks or less, from 2007 to 2026, against the 92% target. The numbers are in the table below."></canvas><div class="tip" hidden></div></div>
+    <details class="numbers"><summary>Show the numbers</summary><div id="histTable"></div></details>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What I predicted before running it</h2>
+  <p>I committed these, and the code that scores them, before downloading the data, so I couldn’t move the goalposts.</p>
+  <ul class="plain">
+{{w_predictions}}
+  </ul>
+</div></section>
+
+<section class="band rule"><div class="in">
+  <h2>What this can’t tell you</h2>
+  <ul class="plain">
+    <li><strong>How long you will wait.</strong> These people finished in one month. Someone referred today may wait more or less. Your hospital or GP can tell you about your own case.</li>
+    <li><strong>The full picture in {{w_patchy_count}} areas.</strong> {{w_missing_count}} NHS trusts in last year’s data are missing from this year’s, and Sheffield’s main trust is in neither. That affects {{w_patchy_names}}.</li>
+    <li><strong>Why some areas are slower.</strong> Staffing, demand and how ill people are aren’t in this data.</li>
+    <li><strong>Whether everyone was treated.</strong> “Finished” includes people told they needed no treatment, and leaves out some who gave up or went private.</li>
+    <li><strong>That the place gap is always this big.</strong> With {{w_wider_count}} bigger areas instead of {{w_areas}} small ones, it shrinks to {{w_wider_gap}} times.</li>
+    <li><strong>Anything outside England.</strong> Scotland, Wales and Northern Ireland count waits differently.</li>
+  </ul>
+  <p style="margin-top:24px"><a class="go" href="https://github.com/afolabijohn/nhs-waiting-times">See the code</a></p>
+  <p class="note">Source: NHS England, <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/">Consultant-led Referral to Treatment waiting times</a>, October 2026. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+</div></section>
+</main>
+<script id="data" type="application/json">{{w_json}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const [PEOPLE, MIDDLE, TWENTY, NINETY] = [0, 1, 2, 3];
+
+// How many times longer the wait is at the 90th percentile than the 10th, as in waits/analysis.py; tests/test_site.py checks they agree.
+function quantile(values, q) { const s = [...values].sort((a, b) => a - b), at = (s.length - 1) * q, i = Math.floor(at); return s[i] + (at - i) * ((s[i + 1] ?? s[i]) - s[i]); }
+function gap(values) { return quantile(values, .9) / quantile(values, .1); }
+
+// Shared drawing helpers
+function colours() {
+  const probe = document.createElement('i'); document.body.append(probe);
+  const col = v => { probe.style.color = `var(--${v})`; return getComputedStyle(probe).color; };
+  const c = { ink: col('ink'), soft: col('soft'), line: col('line'), mute: col('mute'), flag: col('flag'), bg: col('bg') };
+  probe.remove(); return c;
+}
+function setup(canvas, h) {
+  const w = canvas.clientWidth, ratio = devicePixelRatio || 1;
+  canvas.style.height = h + 'px'; canvas.width = w * ratio; canvas.height = h * ratio;
+  const g = canvas.getContext('2d'); g.scale(ratio, ratio);
+  g.font = '13px ' + getComputedStyle(document.body).fontFamily; g.textBaseline = 'middle';
+  return [g, w];
+}
+function showTip(plot, x, y, text, width) {
+  const tip = plot.querySelector('.tip'); tip.hidden = false; tip.textContent = text;
+  tip.style.left = Math.max(0, Math.min(x - 110, width - 220)) + 'px'; tip.style.top = y + 'px';
+}
+function stack(xs, size) {                 // how far up each dot must sit so none overlap; no meaning beyond that
+  const placed = []; return xs.map(x => { let up = 0; while (placed.some(([a, b]) => b === up && Math.abs(a - x) < size)) up++; placed.push([x, up]); return up; });
+}
+const table = (heads, rows) => `<table><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const weeks = n => n < 1 ? 'under a week' : `${n.toFixed(1)} weeks`;
+
+// 1. People like you
+const places = [{ name: 'England', waits: D.england, england: true }, ...D.areas], areaBox = $('area'), needBox = $('need');
+places.forEach((p, i) => areaBox.add(new Option(p.england ? 'All of England' : p.name, i)));
+needBox.add(new Option('Any treatment', 'all'));
+D.specialties.map((s, i) => [D.plain[s], i]).sort((a, b) => a[0].startsWith('Other') - b[0].startsWith('Other') || a[0].localeCompare(b[0])).forEach(([name, i]) => needBox.add(new Option(name, i)));
+let who = 0, need = 'all';
+const needName = () => need === 'all' ? '' : D.plain[D.specialties[need]];
+function choose() {
+  const p = places[who], mine = p.waits[need], all = D.england[need], what = need === 'all' ? '' : ` for ${needName().toLowerCase().replace('nhs', 'NHS')}`;
+  for (const o of needBox.options) { const ok = !!p.waits[o.value]; o.disabled = !ok; o.text = o.text.replace(' (too few people)', '') + (ok ? '' : ' (too few people)'); }
+  $('warn').hidden = !p.patchy;
+  if (!mine) {
+    $('midBig').textContent = 'Too few people'; $('says').textContent = `Fewer than 100 people in ${p.name} finished waiting${what} that month, so a typical wait would be misleading.`;
+    $('compare').textContent = `Across England it was ${weeks(all[MIDDLE])}.`;
+  } else {
+    $('midBig').textContent = weeks(mine[MIDDLE]);
+    $('says').textContent = `Half the people in ${p.name} waited this long or less${what}. One in ten waited more than ${Math.round(mine[NINETY])} weeks.`;
+    const others = D.areas.filter(a => a.waits[need]), quicker = others.filter(a => a.waits[need][MIDDLE] < mine[MIDDLE]).length, diff = mine[MIDDLE] - all[MIDDLE];
+    $('compare').textContent = p.england ? `Based on ${mine[PEOPLE].toLocaleString('en-GB')} people who finished waiting in October 2026.`
+      : `That’s ${Math.abs(diff) < .5 ? 'about the same as' : `${Math.abs(diff).toFixed(1)} weeks ${diff > 0 ? 'longer' : 'shorter'} than`} the whole of England (${all[MIDDLE].toFixed(1)}). ${quicker} of the ${others.length} areas compared were faster. Based on ${mine[PEOPLE].toLocaleString('en-GB')} people.`;
+  }
+  const rows = Array.from({ length: 20 }, (_, i) => [i + 1, mine ? mine[TWENTY][i].toFixed(1) : '', all[TWENTY][i].toFixed(1)]);
+  $('peopleTable').innerHTML = table(['Person', p.england ? 'Weeks' : p.name, 'England'], rows.map(r => p.england ? r.slice(0, 2) : r)).replace(p.england ? '<th scope="col">England</th>' : '\0', '');
+  drawPeople(); drawAreas();
+}
+areaBox.onchange = () => { who = +areaBox.value; choose(); };
+needBox.onchange = () => { need = needBox.value; choose(); };
+
+function drawPeople() {
+  const p = places[who], rows = [[p.name, p.waits[need], 'flag']]; if (!p.england) rows.push(['England', D.england[need], 'mute']);
+  const canvas = $('pc'), c = colours(), narrow = canvas.clientWidth < 420, r = narrow ? 6 : 8, tall = 150, top = 8, h = top + tall * rows.length + 40, [g, w] = setup(canvas, h);
+  const max = Math.ceil(Math.max(60, ...rows.flatMap(x => x[1] ? x[1][TWENTY] : [0])) / 10) * 10, left = r + 2, x = v => left + v / max * (w - left - r - 8), step = max > 80 ? 20 : 10;
+  rows.forEach(([name, data, colour], k) => {
+    const floor = top + tall * (k + 1) - 6;
+    g.fillStyle = c.line; g.fillRect(0, floor, w, 1); g.textAlign = 'right'; g.fillStyle = c.ink;
+    g.font = g.font.replace(/^.*?px/, '700 14px'); g.fillText(name, w, top + tall * k + 14); g.font = g.font.replace(/^.*?px/, '13px');
+    if (!data) return;
+    g.fillStyle = c.soft; g.fillText(`half waited ${weeks(data[MIDDLE])} or less`, w, top + tall * k + 34);
+    const xs = data[TWENTY].map(x), ups = stack(xs, r * 2 + 1), size = Math.min(r * 2 + 1, (tall - 14) / (Math.max(...ups) + 1));
+    xs.forEach((a, i) => { g.beginPath(); g.arc(a, floor - r - 1 - ups[i] * size, r, 0, 7); g.fillStyle = c[colour]; g.fill(); g.lineWidth = 1; g.strokeStyle = c.bg; g.stroke(); });
+    g.fillStyle = c.ink; g.fillRect(Math.round(x(data[MIDDLE])) - 1, floor, 2, 7);
+  });
+  g.fillStyle = c.soft; g.textAlign = 'center';
+  for (let t = 0; t <= max; t += step) { g.textAlign = t ? 'center' : 'left'; g.fillText(t, t ? x(t) : 0, h - 30); }
+  g.textAlign = 'left'; g.fillText('weeks waited', 0, h - 10);
+}
+
+// 2. Every area
+let same = 0, hover = null, run = 0; const at = D.areas.map(() => null);
+const value = a => same ? a.same : a.waits.all[MIDDLE];
+function drawAreas() {
+  const canvas = $('dc'), c = colours(), narrow = canvas.clientWidth < 640, r = narrow ? 5.5 : 8, h = narrow ? 310 : 320, [g, w] = setup(canvas, h), floor = h - 58, LOW = 4, HIGH = 17;
+  const x = v => r + 4 + (v - LOW) / (HIGH - LOW) * (w - 2 * r - 8), now = at.map((v, i) => v ?? value(D.areas[i])), order = now.map((v, i) => i).sort((a, b) => now[a] - now[b]);
+  const ups = stack(order.map(i => x(now[i])), r * 2 + 1), y = [], size = Math.min(r * 2 + 1, (floor - 2 * r - 44) / Math.max(...ups));   // squeeze a tall stack so names still fit
+  order.forEach((i, k) => y[i] = floor - r - 3 - ups[k] * size);
+  g.fillStyle = c.line; g.fillRect(0, floor, w, 1); g.fillStyle = c.soft; g.textAlign = 'center';
+  for (let t = 4; t <= 16; t += narrow ? 4 : 2) g.fillText(t === 4 ? '4 weeks' : t, Math.max(x(t), 24), floor + 14);
+  const lo = quantile(now, .1), hi = quantile(now, .9), by = floor + 32;                       // the gap being measured
+  g.fillStyle = c.ink; g.fillRect(x(lo), by, x(hi) - x(lo), 2); g.fillRect(x(lo), by - 5, 2, 12); g.fillRect(x(hi) - 2, by - 5, 2, 12);
+  g.fillText(`slow areas wait ${gap(now).toFixed(2)} times longer`, (x(lo) + x(hi)) / 2, by + 16);
+  D.areas.forEach((a, i) => {
+    g.beginPath(); g.arc(x(now[i]), y[i], r - (a.patchy ? 1 : 0), 0, 7); const mine = places[who] === a;
+    if (a.patchy) { g.fillStyle = c.bg; g.fill(); g.lineWidth = 2; g.strokeStyle = mine ? c.flag : c.mute; g.stroke(); } else { g.fillStyle = mine ? c.flag : c.mute; g.fill(); }
+    if (i === hover) { g.beginPath(); g.arc(x(now[i]), y[i], r + 3, 0, 7); g.lineWidth = 2; g.strokeStyle = c.ink; g.stroke(); }
+  });
+  const m = D.areas.indexOf(places[who]);
+  if (m >= 0) {                                                                               // name the chosen area
+    const px = x(now[m]), high = Math.min(...y) - r - 24; g.fillStyle = c.flag; g.fillRect(px - 1, high + 10, 2, y[m] - r - high - 12);
+    g.font = g.font.replace(/^.*?px/, '700 14px'); g.fillStyle = c.ink; const tw = g.measureText(places[who].name).width; g.textAlign = 'center'; g.fillText(places[who].name, Math.min(Math.max(px, tw / 2), w - tw / 2), high);
+  }
+  canvas._dots = now.map((v, i) => [x(v), y[i]]); canvas._w = w;
+}
+const nearest = e => { const b = $('dc').getBoundingClientRect(); let best = null, far = 16; $('dc')._dots.forEach(([a, c], i) => { const d = Math.hypot(a - e.clientX + b.left, c - e.clientY + b.top); if (d < far) { far = d; best = i; } }); return best; };
+$('dc').onpointermove = e => {
+  const i = nearest(e), tip = $('dotPlot').querySelector('.tip'); if (i !== hover) { hover = i; drawAreas(); } $('dc').style.cursor = i === null ? '' : 'pointer';
+  if (i === null) { tip.hidden = true; return; } const [px, py] = $('dc')._dots[i]; showTip($('dotPlot'), px, py + 14, `${D.areas[i].name}: ${weeks(value(D.areas[i]))}${D.areas[i].patchy ? ' (some hospitals missing)' : ''}`, $('dc')._w);
+};
+$('dc').onpointerleave = () => { hover = null; drawAreas(); $('dotPlot').querySelector('.tip').hidden = true; };
+$('dc').onclick = e => { const i = nearest(e); if (i !== null) { who = i + 1; areaBox.value = who; if (!places[who].waits[need]) needBox.value = need = 'all'; choose(); } };
+function compareAreas(mode, jump) {
+  same = mode; const goal = D.areas.map(value), from = at.map((v, i) => v ?? goal[i]), me = ++run, began = performance.now();
+  document.querySelectorAll('[data-same]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.same === mode));
+  const real = gap(D.areas.map(a => a.waits.all[MIDDLE])).toFixed(2);
+  $('gapSays').textContent = mode ? `With the same mix of treatments everywhere, slow areas still wait ${gap(goal).toFixed(2)} times longer than fast ones. It was ${real}. So the gap is mostly real.` : `The typical wait is ${real} times longer in slow areas than in fast ones.`;
+  const sorted = [...D.areas].sort((a, b) => value(a) - value(b)), line = a => [a.name + (a.patchy ? ' (some hospitals missing)' : ''), value(a).toFixed(1)];
+  $('areaTable').innerHTML = '<p>Fastest</p>' + table(['Area', 'Weeks'], sorted.slice(0, 10).map(line)) + '<p style="margin-top:18px">Slowest</p>' + table(['Area', 'Weeks'], sorted.slice(-10).reverse().map(line));
+  (function glide(t) { if (me !== run) return; const p = jump || calm.matches ? 1 : Math.min(Math.max(t - began, 0) / 600, 1), e = 1 - (1 - p) ** 3; goal.forEach((v, i) => at[i] = from[i] + (v - from[i]) * e); drawAreas(); if (p < 1) requestAnimationFrame(glide); })(began);
+}
+document.querySelectorAll('[data-same]').forEach(b => b.onclick = () => compareAreas(+b.dataset.same, false));
+
+// 3. The 18-week target over time
+const [MONTHS, SHARE] = D.history; let when = null;
+const monthName = m => new Date(m + '-15').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+function drawHistory() {
+  const canvas = $('hc'), c = colours(), h = 300, [g, w] = setup(canvas, h), left = 40, right = 44, top = 12, bottom = h - 26, x = i => left + i / (MONTHS.length - 1) * (w - left - right), y = v => bottom - v * (bottom - top);
+  for (const t of [0, .25, .5, .75, 1]) { g.fillStyle = c.line; g.fillRect(left, Math.round(y(t)), w - left - right, 1); g.fillStyle = c.soft; g.textAlign = 'right'; g.fillText(t * 100 + '%', left - 6, y(t)); }
+  g.textAlign = 'center'; for (const yr of ['2010', '2015', '2020', '2025']) g.fillText(yr, x(MONTHS.indexOf(yr + '-01')), bottom + 15);
+  g.strokeStyle = c.ink; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(left, y(.92)); g.lineTo(w - right, y(.92)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = c.ink; g.textAlign = 'right'; g.fillText('92% target', w - right, y(.92) + 14);
+  g.strokeStyle = c.flag; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); SHARE.forEach((v, i) => g.lineTo(x(i), y(v))); g.stroke();
+  g.textAlign = 'left'; g.font = g.font.replace(/^.*?px/, '700 14px'); g.fillText(Math.round(SHARE.at(-1) * 100) + '%', w - right + 6, y(SHARE.at(-1)));
+  if (when !== null) { g.fillStyle = c.soft; g.fillRect(Math.round(x(when)), top, 1, bottom - top); g.beginPath(); g.arc(x(when), y(SHARE[when]), 5, 0, 7); g.fillStyle = c.flag; g.fill(); }
+  canvas._x = x; canvas._w = w; canvas._from = p => Math.round((p - left) / (w - left - right) * (MONTHS.length - 1));
+}
+$('hc').onpointermove = e => { const i = $('hc')._from(e.clientX - $('hc').getBoundingClientRect().left); if (i < 0 || i >= MONTHS.length) return; when = i; drawHistory(); showTip($('histPlot'), $('hc')._x(i), 190, `${monthName(MONTHS[i])}: ${(SHARE[i] * 100).toFixed(1)}%`, $('hc')._w); };
+$('hc').onpointerleave = () => { when = null; drawHistory(); $('histPlot').querySelector('.tip').hidden = true; };
+$('histTable').innerHTML = table(['Month', 'Within 18 weeks'], MONTHS.map((m, i) => [m, i]).filter(([m, i]) => m.endsWith('-10') || i === MONTHS.length - 1).map(([m, i]) => [monthName(m), (SHARE[i] * 100).toFixed(1) + '%']));
+
+compareAreas(0, true); choose(); drawHistory();
+const redraw = () => { drawPeople(); drawAreas(); drawHistory(); }, sizes = new ResizeObserver(redraw);
+for (const id of ['peoplePlot', 'dotPlot', 'histPlot']) sizes.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+}
+</script>
+{{header_scene}}
+{{header_rooms}}
+</body>
+</html>

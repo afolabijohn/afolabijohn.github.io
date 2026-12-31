@@ -1,0 +1,83 @@
+{
+ "england": {
+  "finished": {
+   "people": 1602307,
+   "quarter": 3.092,
+   "middle": 10.316,
+   "three_quarters": 24.71,
+   "nine_in_ten": 42.578,
+   "within_18": 0.657102,
+   "over_52": 0.042998
+  },
+  "waiting": {
+   "people": 7080417,
+   "quarter": 4.984,
+   "middle": 12.107,
+   "three_quarters": 23.099,
+   "nine_in_ten": 35.507,
+   "within_18": 0.658295,
+   "over_52": 0.016118
+  },
+  "admitted": {
+   "people": 316216,
+   "quarter": 4.873,
+   "middle": 13.448,
+   "three_quarters": 30.999,
+   "nine_in_ten": 49.869,
+   "within_18": 0.592108,
+   "over_52": 0.080742
+  },
+  "nonadmitted": {
+   "people": 1286091,
+   "quarter": 2.747,
+   "middle": 9.552,
+   "three_quarters": 23.441,
+   "nine_in_ten": 39.869,
+   "within_18": 0.673082,
+   "over_52": 0.033718
+  },
+  "finished_a_year_ago": {
+   "people": 1654470,
+   "quarter": 2.987,
+   "middle": 9.872,
+   "three_quarters": 26.152,
+   "nine_in_ten": 46.619,
+   "within_18": 0.65703,
+   "over_52": 0.065474
+  },
+  "waiting_a_year_ago": {
+   "people": 7304189,
+   "quarter": 5.339,
+   "middle": 13.311,
+   "three_quarters": 25.277,
+   "nine_in_ten": 38.181,
+   "within_18": 0.617041,
+   "over_52": 0.023378
+  }
+ },
+ "area_gap": 1.669,
+ "same_mix_gap": 1.596,
+ "queue_area_gap": 1.435,
+ "specialty_gap": 2.998,
+ "patchy_areas": [
+  "Bradford District and Craven",
+  "Nottingham and Nottinghamshire",
+  "Sheffield",
+  "Devon",
+  "Northamptonshire",
+  "Greater Preston"
+ ],
+ "missing_hospitals": [
+  "TORBAY AND SOUTH DEVON NHS FOUNDATION TRUST",
+  "AIREDALE NHS FOUNDATION TRUST",
+  "UNIVERSITY HOSPITALS PLYMOUTH NHS TRUST",
+  "NORTHAMPTON GENERAL HOSPITAL NHS TRUST",
+  "LANCASHIRE & SOUTH CUMBRIA NHS FOUNDATION TRUST",
+  "NOTTINGHAM UNIVERSITY HOSPITALS NHS TRUST"
+ ],
+ "last_met_92": "2016-02",
+ "waiting_list": 7396728,
+ "latest_month": "2026-10",
+ "peak_month": "2023-09",
+ "peak_list": 7768573
+}

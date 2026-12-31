@@ -1,0 +1,107 @@
+area,name,nhs_area,middle_wait,same_mix_wait,finished,patchy
+13T,Newcastle Gateshead,North East and North Cumbria,5.232,6.966,16702,False
+16C,Tees Valley,North East and North Cumbria,5.943,6.912,23107,False
+00P,Sunderland,North East and North Cumbria,6.474,7.028,12568,False
+15A,Berkshire West,Thames Valley,7.027,7.233,6471,False
+15F,Leeds,West Yorkshire,7.313,7.78,20145,False
+01X,St Helens,Cheshire and Merseyside,7.337,8.247,7653,False
+03R,Wakefield,West Yorkshire,7.589,8.055,14301,False
+M1J4Y,"Bedfordshire, Luton and Milton Keynes",Central East,7.655,9.767,26185,False
+11N,Cornwall,Cornwall and the Isles of Scilly,7.831,8.211,14766,False
+00N,South Tyneside,North East and North Cumbria,7.881,8.274,6307,False
+01J,Knowsley,Cheshire and Merseyside,7.957,9.727,5468,False
+10R,Portsmouth,Hampshire and Isle of Wight,8.155,9.792,4474,False
+05V,Stafford and Surrounds,Staffordshire and Stoke-on-Trent,8.199,9.154,5235,False
+X2C4Y,Kirklees,West Yorkshire,8.234,8.456,13359,False
+D9Y0V,"Hampshire, Southampton and Isle of Wight",Hampshire and Isle of Wight,8.248,8.123,50643,False
+99C,North Tyneside,North East and North Cumbria,8.378,9.414,5971,False
+42D,North Yorkshire,Humber and North Yorkshire,8.588,8.579,16409,False
+15E,"Birmingham, Solihull and West Birmingham",Birmingham and Solihull,8.641,8.932,38444,False
+15C,"Bristol, North Somerset and South Gloucestershire","Bristol, North Somerset and South Gloucestershire",8.702,8.422,25306,False
+01Y,Tameside,Greater Manchester,8.783,10.231,7155,False
+00L,Northumberland,North East and North Cumbria,8.785,9.292,8672,False
+07H,West Essex,Essex,8.812,9.114,8823,False
+36J,Bradford District and Craven,West Yorkshire,9.059,9.508,10189,True
+02P,Barnsley,South Yorkshire,9.248,9.312,9307,False
+11J,Dorset,Dorset,9.28,8.735,22436,False
+11X,Somerset,Somerset,9.346,8.77,15045,False
+02G,West Lancashire,Lancashire and South Cumbria,9.367,10.017,3665,False
+84H,County Durham,North East and North Cumbria,9.373,8.522,17212,False
+05G,North Staffordshire,Staffordshire and Stoke-on-Trent,9.428,9.149,6273,False
+06H,Cambridgeshire and Peterborough,Central East,9.521,9.595,25570,False
+14L,Manchester,Greater Manchester,9.597,11.718,17865,False
+10Q,Oxfordshire,Thames Valley,9.695,11.141,19600,False
+36L,South West London,South West London,9.708,10.163,46916,False
+97R,East Sussex,Surrey and Sussex,9.718,9.845,19177,False
+05W,Stoke-on-Trent,Staffordshire and Stoke-on-Trent,9.75,9.346,7726,False
+W2U3Z,North West London,West and North London,9.837,10.897,69690,False
+99G,Southend,Essex,9.855,11.608,6675,False
+02H,Wigan Borough,Greater Manchester,9.882,10.522,9348,False
+52R,Nottingham and Nottinghamshire,Nottingham and Nottinghamshire,9.921,10.827,8794,True
+03F,Hull,Humber and North Yorkshire,9.951,11.482,9371,False
+99A,Liverpool,Cheshire and Merseyside,9.963,11.462,12617,False
+02T,Calderdale,West Yorkshire,9.972,10.185,5954,False
+72Q,South East London,South East London,10.032,10.181,54239,False
+92G,"Bath and North East Somerset, Swindon and Wiltshire","Bath and North East Somerset, Swindon and Wiltshire",10.065,9.902,25842,False
+99E,Basildon and Brentwood,Essex,10.075,13.0,9783,False
+01V,Southport and Formby,Cheshire and Merseyside,10.083,12.073,4012,False
+04Y,Cannock Chase,Staffordshire and Stoke-on-Trent,10.13,10.158,4482,False
+99F,Castle Point and Rochford,Essex,10.13,12.416,6914,False
+03Q,Vale of York,Humber and North Yorkshire,10.135,10.203,6139,False
+11M,Gloucestershire,Gloucestershire,10.194,10.856,14352,False
+01F,Halton,Cheshire and Merseyside,10.33,10.738,4650,False
+01T,South Sefton,Cheshire and Merseyside,10.485,11.543,3827,False
+12F,Wirral,Cheshire and Merseyside,10.52,11.499,11601,False
+15M,"Derby, Derbyshire and Glossop",Derby and Derbyshire,10.636,10.583,25715,False
+03N,Sheffield,South Yorkshire,10.644,11.714,2004,True
+02Q,Bassetlaw,Nottingham and Nottinghamshire,10.658,8.573,3422,False
+18C,Herefordshire and Worcestershire,Herefordshire and Worcestershire,10.679,11.061,20531,False
+27D,Cheshire,Cheshire and Merseyside,10.69,11.299,22728,False
+02Y,East Riding of Yorkshire,Humber and North Yorkshire,10.723,10.87,10598,False
+01A,East Lancashire,Lancashire and South Cumbria,10.871,11.755,9854,False
+06Q,Mid Essex,Essex,10.959,13.387,11141,False
+A3A8R,North East London,North East London,10.971,11.002,54720,False
+U2G6B,"Former Frimley area, now in Thames Valley",Thames Valley,10.972,10.51,8493,False
+07G,Thurrock,Essex,11.061,14.401,6338,False
+01K,Morecambe Bay,Lancashire and South Cumbria,11.101,11.072,9330,False
+14Y,Buckinghamshire,Thames Valley,11.124,10.594,13370,False
+15N,Devon,Devon,11.135,12.015,18058,True
+71E,Lincolnshire,Lincolnshire,11.153,10.891,17077,False
+02E,Warrington,Cheshire and Merseyside,11.19,12.037,6578,False
+05Q,South East Staffordshire and Seisdon Peninsula,Staffordshire and Stoke-on-Trent,11.27,11.38,6408,False
+93C,North Central London,West and North London,11.367,11.668,43005,False
+01D,"Heywood, Middleton and Rochdale",Greater Manchester,11.421,12.432,6264,False
+06N,Herts Valleys,Central East,11.426,11.427,15170,False
+06K,East and North Hertfordshire,Central East,11.463,11.573,15183,False
+00Q,Blackburn with Darwen,Lancashire and South Cumbria,11.478,12.026,4531,False
+02A,Trafford,Greater Manchester,11.515,13.362,6939,False
+01H,North Cumbria,North East and North Cumbria,11.641,12.652,10403,False
+03L,Rotherham,South Yorkshire,11.735,12.197,7547,False
+D2P2L,Black Country,Black Country,11.788,11.498,39999,False
+00T,Bolton,Greater Manchester,11.846,12.274,7305,False
+03H,North East Lincolnshire,Humber and North Yorkshire,11.862,11.429,5745,False
+B2M3M,Coventry and Warwickshire,Coventry and Warwickshire,11.866,11.208,23825,False
+92A,Surrey Heartlands,Surrey and Sussex,11.933,11.769,36618,False
+01W,Stockport,Greater Manchester,12.122,11.448,9543,False
+00Y,Oldham,Greater Manchester,12.197,11.239,6040,False
+M2L0M,"Shropshire, Telford and Wrekin","Shropshire, Telford and Wrekin",12.231,11.11,17291,False
+01G,Salford,Greater Manchester,12.354,13.129,6970,False
+07K,West Suffolk,Norfolk and Suffolk,12.358,13.121,7027,False
+70F,West Sussex,Surrey and Sussex,12.606,13.204,27028,False
+03K,North Lincolnshire,Humber and North Yorkshire,12.75,11.977,5967,False
+91Q,Kent and Medway,Kent and Medway,12.791,13.243,60818,False
+02X,Doncaster,South Yorkshire,12.968,12.013,9258,False
+78H,Northamptonshire,Northamptonshire,13.035,12.23,11081,True
+02M,Fylde and Wyre,Lancashire and South Cumbria,13.273,13.524,4849,False
+26A,Norfolk and Waveney,Norfolk and Suffolk,13.397,13.422,27377,False
+00R,Blackpool,Lancashire and South Cumbria,13.493,13.603,6203,False
+09D,Brighton and Hove,Surrey and Sussex,13.656,15.056,7580,False
+04V,West Leicestershire,"Leicester, Leicestershire and Rutland",13.776,13.798,9864,False
+05D,East Staffordshire,Staffordshire and Stoke-on-Trent,13.833,13.298,3383,False
+00V,Bury,Greater Manchester,14.301,13.949,4844,False
+03W,East Leicestershire and Rutland,"Leicester, Leicestershire and Rutland",14.365,13.382,9971,False
+04C,Leicester City,"Leicester, Leicestershire and Rutland",14.448,14.165,8204,False
+00X,Chorley and South Ribble,Lancashire and South Cumbria,14.548,13.527,4129,False
+06L,Ipswich and East Suffolk,Norfolk and Suffolk,14.876,14.834,10790,False
+06T,North East Essex,Essex,16.029,15.885,9681,False
+01E,Greater Preston,Lancashire and South Cumbria,16.059,15.143,4401,True

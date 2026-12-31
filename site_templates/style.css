@@ -129,3 +129,10 @@ header .in{position:relative}
 .since input,.band:not(.yellow) .try input{accent-color:var(--flag)}
 #sinceTable p{margin:0 0 4px;font-weight:600}
 @media(max-width:720px){.years{--who:9em}}
+
+/* NHS waiting page */
+.rooms{padding-bottom:350px}
+.needs{--who:13em}
+#areaTable p{margin:0 0 4px;font-weight:600}
+@media(max-width:899px){.rooms{padding-bottom:400px}}
+@media(max-width:720px){.needs{--who:10em}}

@@ -10,6 +10,7 @@ Each project starts with a question anyone might ask, answers it in a sentence, 
 | [Rail defects](https://afolabijohn.github.io/rail.html) | Which track is the rail defect on? | [rail-defect-localisation](https://github.com/afolabijohn/rail-defect-localisation) |
 | [Mortgage rates](https://afolabijohn.github.io/mortgage.html) | What does a 1% rate rise do to a monthly mortgage payment? | [mortgage-rate-rises](https://github.com/afolabijohn/mortgage-rate-rises) |
 | [Affordability](https://afolabijohn.github.io/affordability.html) | Where have homes become less affordable? | [house-price-affordability](https://github.com/afolabijohn/house-price-affordability) |
+| [NHS waiting times](https://afolabijohn.github.io/waiting.html) | How long will I really wait for NHS treatment? | [nhs-waiting-times](https://github.com/afolabijohn/nhs-waiting-times) |
 
 ## How the site is built
 
@@ -24,7 +25,7 @@ python -m pytest -q     # check docs/ is up to date and the pages quote the resu
 | Path | What it holds |
 |---|---|
 | `site_templates/` | The pages, with `{{placeholders}}` where numbers go |
-| `site_data/loan/`, `site_data/rail/`, `site_data/mortgage/`, `site_data/affordability/` | Unchanged copies of each project's results |
+| `site_data/loan/`, `site_data/rail/`, `site_data/mortgage/`, `site_data/affordability/`, `site_data/waiting/` | Unchanged copies of each project's results |
 | `docs/` | The built site, served by GitHub Pages |
 
-The pages are plain HTML, CSS and JavaScript, with no framework, and they work in light and dark mode. Track layouts on the rail page are © OpenStreetMap contributors, under the Open Database Licence. The mortgage page uses Bank of England data and the affordability page uses Office for National Statistics data: both contain public sector information licensed under the Open Government Licence v3.0.
+The pages are plain HTML, CSS and JavaScript, with no framework, and they work in light and dark mode. Track layouts on the rail page are © OpenStreetMap contributors, under the Open Database Licence. The mortgage page uses Bank of England data, the affordability page uses Office for National Statistics data and the waiting page uses NHS England data: all contain public sector information licensed under the Open Government Licence v3.0.

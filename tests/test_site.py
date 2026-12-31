@@ -90,3 +90,27 @@ def test_affordability_page_ranks_areas_like_the_python_analysis():
     assert len(result) == len(python)
     for (name, times), row in zip(result, python.itertuples()):
         assert row.area.startswith(name) and abs(times - row.times) < 1e-4
+
+
+def test_waiting_numbers():
+    n = build_site.waiting_page()
+    assert (n["w_middle_whole"], n["w_nine_whole"], n["w_areas"], n["w_area_gap"], n["w_specialty_gap"]) == ("10", "43", "106", "1.67", "3.00")
+    assert (n["w_fast"], n["w_fast_wait"], n["w_slow"], n["w_slow_wait"]) == ("Newcastle Gateshead", "5.2", "North East Essex", "16.0")
+    assert (n["w_within_18"], n["w_last_met"], n["w_slow_still"], n["w_slow_total"]) == ("66%", "February 2016", "26", "37")
+
+
+def test_waiting_page_measures_the_gap_like_the_python_analysis():
+    import re
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    page = (build_site.TEMPLATES / "waiting.html").read_text()
+    js = "\n".join(re.search(rf"^function {f}\(.*$", page, re.M).group(0) for f in ("quantile", "gap"))
+    data = (build_site.WAITING / "explainer.json").read_text()
+    out = subprocess.run(["node", "-e", f"{js}\nconst A={data}.areas;console.log(JSON.stringify([gap(A.map(a=>a.waits.all[1])),gap(A.map(a=>a.same))]))"],
+                         capture_output=True, text=True, check=True).stdout
+    summary = json.loads((build_site.WAITING / "summary.json").read_text())
+    real, same = json.loads(out)
+    assert abs(real - summary["area_gap"]) < 2e-3 and abs(same - summary["same_mix_gap"]) < 2e-3

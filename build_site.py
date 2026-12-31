@@ -30,9 +30,10 @@ RAIL_PREDICTIONS = RAIL_DATA / "junction_predictions.csv"
 RAIL_EXPLAINER = RAIL_DATA / "explainer.json"
 MORTGAGE = SITE_DATA / "mortgage"  # from mortgage-rate-rises' results/
 AFFORD = SITE_DATA / "affordability"  # from house-price-affordability's results/
+WAITING = SITE_DATA / "waiting"  # from nhs-waiting-times' results/
 NEAR, HMM = "Nearest track", "HMM (Viterbi)"
 RAIL_MAIN_NOISE = 8.0
-PAGES = ["index.html", "loan-checker.html", "rail.html", "mortgage.html", "affordability.html", "style.css"]
+PAGES = ["index.html", "loan-checker.html", "rail.html", "mortgage.html", "affordability.html", "waiting.html", "style.css"]
 OLD, NEW = "global_z_raw", "segment_robust_log"  # v1 (dissertation) and rule A01
 
 PLAIN_NAMES = {  # error type -> (what a reader would call it, example)
@@ -330,11 +331,80 @@ def affordability_page() -> dict[str, str]:
     }
 
 
+WAITING_PLAIN = {  # the prediction keys in waiting/predictions.csv, in plain English
+    "place_matters": "The typical wait would be at least 1.5 times longer in slow areas than in fast ones.",
+    "treatment_matters_more": "The gap between treatments would be bigger than the gap between areas.",
+    "not_just_the_mix": "At least half the gap between areas would remain with the same mix of treatments.",
+    "finished_shorter": "People who finished would have waited less than people in the queue have so far.",
+    "admission_longer": "Going into hospital would mean a wait at least 1.5 times longer.",
+    "slow_stay_slow": "More than half of the slowest hospitals would still be among the slowest a year later.",
+}
+TREATMENTS = {  # NHS specialty -> what a patient would call it
+    "Cardiology": "Heart", "Cardiothoracic Surgery": "Heart and lung surgery", "Dermatology": "Skin", "Ear Nose and Throat": "Ear, nose and throat",
+    "Elderly Medicine": "Care of older people", "Gastroenterology": "Stomach and bowel", "General Internal Medicine": "General medicine",
+    "General Surgery": "General surgery", "Gynaecology": "Gynaecology", "Neurology": "Brain and nerves", "Neurosurgical": "Brain and spine surgery",
+    "Ophthalmology": "Eyes", "Oral Surgery": "Mouth and jaw surgery", "Plastic Surgery": "Plastic surgery", "Respiratory Medicine": "Lungs and breathing",
+    "Rheumatology": "Joints and arthritis", "Trauma and Orthopaedic": "Bones, hips and knees", "Urology": "Bladder, kidneys and prostate",
+    "Other - Medical": "Other medical care", "Other - Mental Health": "Other mental health care", "Other - Other": "Other care not listed",
+    "Other - Paediatric": "Other children's care", "Other - Surgical": "Other surgery",
+}
+
+
+def waiting_page() -> dict[str, str]:
+    """Figures for the NHS waiting page and its homepage card (all named w_...)."""
+    s = json.loads((WAITING / "summary.json").read_text())
+    data = json.loads((WAITING / "explainer.json").read_text())
+    areas = pd.read_csv(WAITING / "areas.csv")
+    spec = pd.read_csv(WAITING / "specialties.csv").sort_values("middle_wait", ascending=False)
+    checks = pd.read_csv(WAITING / "robustness.csv").set_index("version")
+    p = pd.read_csv(WAITING / "predictions.csv")
+    e = s["england"]
+    if set(p.key) != set(WAITING_PLAIN) or set(data["specialties"]) != set(TREATMENTS):
+        raise ValueError("The plain-English names do not match site_data/waiting/")
+    full = areas[~areas.patchy].sort_values("middle_wait")
+    fast, slow = full.iloc[0], full.iloc[-1]
+    wider = checks.loc["Use the 36 wider NHS areas (ICBs)"]
+    slow_still = re.match(r"(\d+) of the (\d+)", p.set_index("key").evidence["slow_stay_slow"])
+    claims = {
+        "treatments vary more than areas": s["specialty_gap"] > s["area_gap"],
+        "the gap barely changes with the same mix": s["same_mix_gap"] / s["area_gap"] > .9,
+        "the queue's typical wait fell": e["waiting"]["middle"] < e["waiting_a_year_ago"]["middle"],
+        "finished waits rose slightly": 0 < e["finished"]["middle"] - e["finished_a_year_ago"]["middle"] < 1,
+        "every area fits the 4 to 17 week chart": areas[["middle_wait", "same_mix_wait"]].stack().between(4, 17).all(),
+        "Sheffield is one of the affected areas": "Sheffield" in s["patchy_areas"],
+    }
+    wrong = [claim for claim, true in claims.items() if not true]
+    if wrong:
+        raise ValueError(f"No longer true on the waiting page: {wrong}")
+    data["plain"] = TREATMENTS
+    count = {6: "Six"}  # a different number stops the build, so the sentence gets reread
+    names = s["patchy_areas"]
+    return {
+        "w_middle_whole": f"{e['finished']['middle']:.0f}", "w_nine_whole": f"{e['finished']['nine_in_ten']:.0f}",
+        "w_areas": str(len(areas)), "w_area_gap": f"{s['area_gap']:.2f}", "w_specialty_gap": f"{s['specialty_gap']:.2f}",
+        "w_admitted": f"{e['admitted']['middle']:.1f}", "w_nonadmitted": f"{e['nonadmitted']['middle']:.1f}",
+        "w_slow_still": slow_still[1], "w_slow_total": slow_still[2],
+        "w_last_met": month_name(s["last_met_92"]), "w_within_18": whole_pct(e["waiting"]["within_18"]),
+        "w_queue_ago": f"{e['waiting_a_year_ago']['middle']:.1f}", "w_queue_now": f"{e['waiting']['middle']:.1f}",
+        "w_done_ago": f"{e['finished_a_year_ago']['middle']:.1f}", "w_done_now": f"{e['finished']['middle']:.1f}",
+        "w_patchy_count": count[len(names)].lower(), "w_missing_count": count[len(s["missing_hospitals"])],
+        "w_patchy_names": ", ".join(names[:-1]) + " and " + names[-1],
+        "w_wider_count": str(wider.areas), "w_wider_gap": f"{wider.area_gap:.2f}",
+        "w_fast": fast["name"], "w_slow": slow["name"], "w_fast_wait": f"{fast.middle_wait:.1f}", "w_slow_wait": f"{slow.middle_wait:.1f}",
+        "w_specialty_bars": plain_bars([(TREATMENTS[r.specialty], r.middle_wait) for r in spec.itertuples()], {0, 1, 2}),
+        "w_card_bars": plain_bars([(f"{fast['name']}", fast.middle_wait), ("England", e["finished"]["middle"]), (f"{slow['name']}", slow.middle_wait),
+                                   ("Skin", spec.set_index("specialty").middle_wait["Dermatology"]), ("Mouth and jaw surgery", spec.set_index("specialty").middle_wait["Oral Surgery"])], {2, 4}),
+        "w_predictions": "\n".join(f'    <li><strong>{WAITING_PLAIN[r.key]}</strong> {"Held" if r.held else "Did not hold"}: '
+                                   f'{html.escape(r.evidence)}.</li>' for r in p.itertuples()),
+        "w_json": json.dumps(data, separators=(",", ":")).replace("</", "<\\/"),
+    }
+
+
 def render() -> dict[str, str]:
     data = json.loads(LOAN_EXPLAINER.read_text())
     if data["oldLow"] >= 0:
         raise ValueError("The page says the old method's lower limit is below £0; that is no longer true")
-    parts = [numbers(), rail_page(), mortgage_page(), affordability_page()]
+    parts = [numbers(), rail_page(), mortgage_page(), affordability_page(), waiting_page()]
     shared = {k for i, a in enumerate(parts) for b in parts[i + 1:] for k in a.keys() & b.keys()}
     if shared:  # a later page's value would silently replace an earlier one's
         raise ValueError(f"Placeholder names used by more than one page: {sorted(shared)}")
@@ -346,6 +416,7 @@ def render() -> dict[str, str]:
         # The animated scenes in the yellow headers.
         "header_numbers": (TEMPLATES / "header-numbers.html").read_text().strip(),
         "header_scene": (TEMPLATES / "header-scene.html").read_text(),
+        "header_rooms": (TEMPLATES / "header-rooms.html").read_text(),
         "header_balloons": (TEMPLATES / "header-balloons.html").read_text(),
         "header_coaster": (TEMPLATES / "header-coaster.html").read_text(),
         "header_street": (TEMPLATES / "header-street.html").read_text(),

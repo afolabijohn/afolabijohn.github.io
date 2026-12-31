@@ -110,3 +110,10 @@ header .in{position:relative}
 .coaster{padding-bottom:330px;user-select:none;-webkit-user-select:none;cursor:grab}
 .coaster:active{cursor:grabbing}
 .coaster .in{user-select:text;-webkit-user-select:text;cursor:auto}
+
+/* about and contact, at the end of the homepage */
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.contact strong{display:inline-block;min-width:5em}
+.contact a{color:inherit;display:inline-block;padding:8px 0;overflow-wrap:anywhere}
+.yellow a.go{background:#161616;color:#fff}
+#about ul+h3{margin-top:28px}

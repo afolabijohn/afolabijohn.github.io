@@ -123,3 +123,8 @@ def test_every_page_has_the_dark_mode_switch():
             assert text.index("const theme = {") < text.index("<body>"), f"{name}: must run before the page is drawn"
             charts = name != "index.html"  # the homepage has no chart that changes colour
             assert ("addEventListener('themechange', " in text) == charts, name
+
+
+def test_number_shower_does_not_count_the_switch_as_words():
+    # When it did, the pictures had no room left and shrank to a blob.
+    assert "querySelectorAll('.in > :not(#theme), #still')" in build_site.render()["index.html"]

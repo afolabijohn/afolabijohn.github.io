@@ -12,6 +12,11 @@ const rand = (a, b) => a + Math.random() * (b - a), digit = () => String(Math.fl
 // Every grid square whose middle is black becomes the resting place of one digit.
 const PICTURES = [
   (fill) => [[0, 60], [50, 100], [100, 80], [150, 140], [200, 190]].forEach(([x, h]) => fill(x, 200 - h, 40, h)),
+  (fill, cut, p) => {                                       // heart with a heartbeat through it, for the NHS project
+    p.beginPath(); p.moveTo(120, 200); p.bezierCurveTo(-60, 80, 20, -45, 120, 38); p.bezierCurveTo(220, -45, 300, 80, 120, 200); p.fill();
+    p.globalCompositeOperation = 'destination-out'; p.lineWidth = 13; p.beginPath();
+    [[0, 95], [75, 95], [95, 50], [125, 145], [147, 95], [240, 95]].forEach(q => p.lineTo(...q)); p.stroke();
+  },
   (fill, cut, p) => {                                       // house
     fill(170, 20, 30, 70); p.beginPath(); p.moveTo(120, 0); p.lineTo(238, 100); p.lineTo(2, 100); p.fill();
     fill(30, 100, 180, 100); cut(50, 120, 30, 30); cut(160, 120, 30, 30); cut(100, 140, 40, 60);
@@ -43,15 +48,17 @@ function measure() {
   const ratio = Math.min(devicePixelRatio || 1, 2), box = header.getBoundingClientRect(), old = w;
   w = box.width; h = box.height; canvas.width = w * ratio; canvas.height = h * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0);
   // Where the words are, so numbers can fade right down behind them.
-  words = [...header.querySelectorAll('.in > *, #still')].map(el => {
+  words = [...header.querySelectorAll('.in > :not(#theme), #still')].map(el => {
     const r = document.createRange(); r.selectNodeContents(el);
     const b = r.getBoundingClientRect(); return [b.left - box.left - 14, b.top - box.top - 10, b.right - box.left + 14, b.bottom - box.top + 10];
   });
   const inner = header.querySelector('.in').getBoundingClientRect(), right = inner.right - box.left;
+  const switchBottom = document.getElementById('theme').getBoundingClientRect().bottom - box.top;   // 0 or less while it's hidden
   const text = words.slice(0, -1);                          // all but the pause button, which is last
   const textRight = Math.max(...text.map(b => b[2])), textBottom = Math.max(...text.map(b => b[3]));
   if (!stacked.matches) {                                           // beside the words
-    cell = Math.min((right - textRight - 16) / COLS, h * .84 / ROWS, 20); top = (h - cell * ROWS) / 2;
+    const ceiling = Math.max(switchBottom + 14, h * .08);     // and under the dark mode switch
+    cell = Math.min((right - textRight - 16) / COLS, (h * .95 - ceiling) / ROWS, 20); top = Math.max((h - cell * ROWS) / 2, ceiling);
   } else {                                                  // below them
     cell = Math.min((right - (inner.left - box.left)) / COLS, (h - textBottom - 60) / ROWS); top = h - cell * ROWS - 46;  // room for the button
   }

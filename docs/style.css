@@ -87,25 +87,9 @@ details.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:t
 details.numbers th,details.numbers td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}
 details.numbers th:first-child,details.numbers td:first-child{text-align:left}
 
-/* header drawings: a house with coins rising like chimney smoke.
-   They sit on the header's bottom edge, clear of the text. */
+/* animated headers */
 header.band{position:relative;overflow:hidden}
 header .in{position:relative}
-.art{position:absolute;bottom:0;right:max(5vw,calc((100% - 1120px)/2));height:min(88%,340px,calc((100vw - 640px)*.48));fill:none;stroke:#161616;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
-.art .solid{fill:var(--mark)}
-.art text{fill:#161616;stroke:none;font:700 26px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;text-anchor:middle}
-.coin circle{fill:#ffe680}
-.spin{transform-box:fill-box;transform-origin:center}
-/* resting places, used when the visitor has asked for less motion */
-.c1{transform:translate(0,-32px)}.c2{transform:translate(12px,-80px)}.c3{transform:translate(-4px,-126px)}
-@media(prefers-reduced-motion:no-preference){
-  .coin{animation:rise 12s linear infinite}
-  .c2{animation-delay:-4s}.c3{animation-delay:-8s}
-  .spin{animation:spin 6s ease-in-out infinite}
-}
-@keyframes rise{0%{transform:translate(0,30px);opacity:1}35%{transform:translate(12px,-32px)}65%{transform:translate(-6px,-86px);opacity:1}100%{transform:translate(8px,-148px);opacity:0}}
-@keyframes spin{50%{transform:scaleX(.25)}}
-@media(max-width:860px){header.band:has(.art){padding-bottom:150px}.art{height:140px}}
 
 /* homepage header: a shower of numbers (header-numbers.html draws it) */
 #shower{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -114,11 +98,15 @@ header .in{position:relative}
 #still,.controls{position:absolute;left:max(5vw,calc((100% - 1120px)/2));bottom:8px;min-height:32px;padding:4px 0;border:0;background:none;color:#161616;font:600 13px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:1100px){.shower{padding-bottom:320px}}
 
-/* loan and rail headers: full-width scenes below the words (header-street.html, header-train.html) */
+/* project headers: full-width scenes below the words (header-street, -train and -coaster.html) */
 #scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scene{padding-bottom:250px;touch-action:pan-y}
 .scene .in{z-index:1}
 .controls{display:flex;gap:4px 16px;align-items:center;text-decoration:none;cursor:default}
 .controls[hidden]{display:none}
-.controls #still{position:static;white-space:nowrap}
+.controls #still{position:static;flex:none;white-space:nowrap}
 .controls span{font-weight:400;line-height:1.2}
+/* the mortgage rollercoaster needs more height, and can be dragged */
+.coaster{padding-bottom:330px;user-select:none;-webkit-user-select:none;cursor:grab}
+.coaster:active{cursor:grabbing}
+.coaster .in{user-select:text;-webkit-user-select:text;cursor:auto}

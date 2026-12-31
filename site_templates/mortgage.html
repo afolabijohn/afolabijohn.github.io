@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="style.css?v={{css_version}}">
 </head>
 <body>
-<header class="band yellow">{{art_house}}<div class="in">
+<header class="band yellow scene coaster"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
   <a class="nav" href="index.html">All projects</a>
   <h1>What does a 1% rate rise do to a monthly mortgage payment?</h1>
   <p class="lead">On a {{loan}} mortgage over {{years}} years, it adds about £100 a month: {{point_low}} when rates are low, {{point_high}} when they are high. But people coming off a fix rarely face just 1 point. In {{worst2_month}}, a 2-year fix ending meant going from {{worst2_old}} to {{worst2_new}}: {{worst2}} a month more.</p>
-</div></header>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Average 2-year fix on {{loan}}. Drag to explore.</span></div></header>
 <main>
 <section class="band yellow"><div class="in">
   <h2>Try it with your own mortgage</h2>
@@ -236,5 +236,7 @@ const sizes = new ResizeObserver(drawAll); sizes.observe($('ratesPlot')); sizes.
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
 }
 </script>
+{{header_scene}}
+{{header_coaster}}
 </body>
 </html>

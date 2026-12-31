@@ -1,0 +1,123 @@
+<script>
+// Mortgage page header: a rollercoaster whose track is the real average 2-year fixed rate, month
+// by month. A house rides it, towing a cart with one coin for every £100 of monthly payment, so
+// the pile grows as rates climb. Every figure shown comes from this page's own data and formula.
+{
+const D = JSON.parse(document.getElementById('data').textContent), RATES = D.rates.fix2_75, LAST = RATES.length - 1;
+const INK = '#161616', RED = '#a82600', PALE = '#ffe680', TOP_RATE = Math.max(...RATES);
+const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b), rand = (a, b) => a + Math.random() * (b - a);
+const monthly = RATES.map(r => payment(D.loan, r, D.years));   // payment() is the calculator's formula, above
+const index = m => D.months.indexOf(m), low = RATES.indexOf(Math.min(...RATES));
+const SIGNS = [[index('2022-09'), 'Mini-budget'], [low, `Lowest: ${RATES[low].toFixed(2)}%`]].filter(s => s[0] >= 0);
+
+let at = Math.max(index('2020-03'), 0), speed = 3, rest = 0, dragX = null, clock = 0, coins = Math.round(monthly[Math.round(at)] / 100), loose = [];
+
+// Rate at any point along the track: a smooth curve that passes exactly through every month.
+function rate(x) {
+  const i = clamp(Math.floor(x), 0, LAST), t = clamp(x - i, 0, 1), v = k => RATES[clamp(k, 0, LAST)];
+  const a = v(i - 1), b = v(i), c = v(i + 1), d = v(i + 2);
+  return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+// Screen layout: how wide a month is, where the house sits, and how tall one rate point is.
+function layout(v) {
+  const small = v.w < 700, ground = v.h - 72;
+  return { small, ground, month: small ? 22 : 30, home: v.w * (small ? .56 : .6), point: (ground - v.top - 142) / TOP_RATE };
+}
+const trackY = (L, x) => L.ground - 22 - rate(x) * L.point;
+
+function step(dt, v) {
+  const L = layout(v); clock += dt;
+  if (v.held && v.pointer && (dragX !== null || v.pointer[1] > v.top)) {      // dragging moves the track under the house
+    if (dragX !== null) { const move = (dragX - v.pointer[0]) / L.month; at += move; speed = clamp(speed * .7 + move / dt * .3, -40, 40); }
+    dragX = v.pointer[0]; rest = 0;
+  } else {
+    dragX = null;
+    const slope = (rate(at + .5) - rate(at - .5)) * L.point / L.month;         // slower uphill, faster downhill
+    speed += (clamp(3.2 - slope * 2.6, 1.3, 6) - speed) * Math.min(1, dt * 1.8);
+    at += speed * dt;
+  }
+  if (at >= LAST) { at = LAST; speed = 0; rest += dt; if (rest > 4 && !v.held) { at = 0; rest = 0; loose = []; } }   // wait at today, then ride again from 1995
+  at = Math.max(at, 0);
+  const due = Math.round(monthly[Math.round(at)] / 100);
+  while (coins < due) loose.push({ slot: coins++, age: 0 });                   // a new coin drops into the cart
+  while (coins > due) { coins--; loose = loose.filter(c => c.slot !== coins); loose.push({ gone: true, age: 0, vx: rand(-90, -30), vy: rand(-190, -120) }); }
+  for (const c of loose) c.age += dt;
+  loose = loose.filter(c => c.age < (c.gone ? 1.4 : .5));
+}
+
+function coin(g, x, y) {
+  g.fillStyle = PALE; g.strokeStyle = INK; g.lineWidth = 1.8; g.beginPath(); g.ellipse(x, y, 8, 4, 0, 0, 7); g.fill(); g.stroke();
+}
+function vehicle(g, L, x, draw) {                              // stands on the track at month x, tilted with the slope
+  const half = 15 / L.month, y1 = trackY(L, x - half), y2 = trackY(L, x + half);
+  g.save(); g.translate(L.home + (x - at) * L.month, (y1 + y2) / 2); g.rotate(Math.atan2(y2 - y1, 30));
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.lineJoin = 'round'; draw();
+  for (const a of [-13, 13]) { g.fillStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(a, -6, 5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a, -6); g.lineTo(a + 5 * Math.cos(at * 5), -6 + 5 * Math.sin(at * 5)); g.stroke(); }
+  g.restore();
+}
+function label(g, font, text, x, y, size, fill, ink) {
+  g.font = `700 ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const half = g.measureText(text).width / 2 + 8;
+  g.fillStyle = fill; g.beginPath(); g.roundRect(x - half, y - size * .85, half * 2, size * 1.7, 4); g.fill(); g.fillStyle = ink; g.fillText(text, x, y + 1);
+}
+
+function paint(g, v) {
+  const L = layout(v), sx = x => L.home + (x - at) * L.month;
+  const first = Math.max(0, Math.floor(at - L.home / L.month) - 1), last = Math.min(LAST, Math.ceil(at + (v.w - L.home) / L.month) + 1);
+  // clouds, drifting slowest
+  g.strokeStyle = INK; g.lineWidth = 2; g.globalAlpha = .22;
+  const drift = at * L.month * .15 + clock * 5;
+  for (let k = Math.floor(drift / 330) - 1; k * 330 - drift < v.w + 80; k++) {
+    const x = k * 330 + 80 * Math.sin(k * 5.3) - drift, y = v.top + 68 + 16 * Math.sin(k * 9.1);
+    g.beginPath(); g.arc(x - 20, y - 10, 10, Math.PI * .5, Math.PI * 1.5); g.arc(x, y - 18, 15, Math.PI * 1.1, Math.PI * 1.9); g.arc(x + 20, y - 10, 10, Math.PI * 1.5, Math.PI * .5); g.closePath(); g.stroke();
+  }
+  // wooden supports: a post for every month, braced every other one
+  g.globalAlpha = .3; g.lineWidth = 1.6; g.beginPath();
+  for (let i = first; i <= last; i++) {
+    const x = sx(i), y = trackY(L, i) + 5; g.moveTo(x, y); g.lineTo(x, L.ground);
+    if (i < last) { const n = trackY(L, i + 1) + 5; if (i % 2) { g.moveTo(x, y); g.lineTo(sx(i + 1), L.ground); } else { g.moveTo(x, L.ground); g.lineTo(sx(i + 1), n); } }
+  }
+  g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = INK; g.fillRect(0, L.ground, v.w, 2.5);
+  // the track: two rails, red wherever the rate rose at least a quarter point in the month
+  for (let i = first; i < last; i++) {
+    g.strokeStyle = RATES[i + 1] - RATES[i] >= .25 ? RED : INK;
+    for (const [d, w] of [[0, 3.5], [6, 1.8]]) { g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (let t = 0; t <= 1.001; t += .125) g.lineTo(sx(i + t), trackY(L, i + t) + d); g.stroke(); }
+  }
+  g.lineCap = 'butt';
+  if (last === LAST) { g.fillStyle = INK; g.fillRect(sx(LAST) + 34, trackY(L, LAST) - 18, 5, 24); g.fillRect(sx(LAST), trackY(L, LAST) - 1, 36, 3); }   // buffers: the data ends here
+  for (let i = first; i <= last; i++) if (D.months[i].endsWith('-01')) {       // years along the ground
+    g.fillStyle = INK; g.fillRect(sx(i) - 1, L.ground, 2, 7); g.font = `600 12px ${v.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(D.months[i].slice(0, 4), sx(i), L.ground + 14);
+  }
+  for (const [i, text] of SIGNS) if (i >= first - 4 && i <= last + 4) label(g, v.font, text, sx(i), L.ground - 13, 12, INK, '#ffd633');
+
+  // the coin cart, then the house
+  const behind = at - 46 / L.month, slot = n => [-14 + (n % 3) * 14, -21 - Math.floor(n / 3) * 5.5];
+  const cx = sx(behind), cy = trackY(L, behind);
+  g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx + 18, trackY(L, behind + 18 / L.month) - 12); g.lineTo(L.home - 18, trackY(L, at - 18 / L.month) - 12); g.stroke();
+  vehicle(g, L, behind, () => {
+    for (let n = 0; n < coins; n++) {
+      const [x, y] = slot(n), falling = loose.find(c => !c.gone && c.slot === n), t = falling ? Math.min(falling.age / .4, 1) : 1;
+      coin(g, x, y - (1 - t * t) * 55);
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-24, -22); g.lineTo(24, -22); g.lineTo(20, -8); g.lineTo(-20, -8); g.closePath(); g.fill(); g.stroke();
+  });
+  for (const c of loose) if (c.gone) { g.globalAlpha = 1 - c.age / 1.4; coin(g, cx + c.vx * c.age, cy - 42 + c.vy * c.age + 260 * c.age * c.age); g.globalAlpha = 1; }
+  const i = Math.round(at), up = i >= 12 && RATES[i] - RATES[i - 12] >= 1;       // red when a full point dearer than a year before
+  vehicle(g, L, at, () => {
+    g.fillStyle = up ? '#ffc9b5' : PALE; g.beginPath(); g.rect(8, -60, 7, 16); g.fill(); g.stroke();   // chimney
+    g.beginPath(); g.rect(-19, -38, 38, 28); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-26, -37); g.lineTo(0, -60); g.lineTo(26, -37); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 1.8; g.strokeRect(-13, -31, 9, 9); g.strokeRect(4, -31, 9, 21);
+  });
+  // what that month cost
+  const y = trackY(L, at) - 94, one = `${NAMES[+D.months[i].slice(5) - 1]} ${D.months[i].slice(0, 4)}: ${RATES[i].toFixed(2)}%`, two = `£${Math.round(monthly[i]).toLocaleString('en-GB')} a month`;
+  g.font = `800 18px ${v.font}`; const half = Math.max(g.measureText(two).width / 2, 76) + 12, x = clamp(L.home, half + 6, v.w - half - 6);
+  g.fillStyle = up ? RED : '#fff'; g.strokeStyle = up ? RED : INK; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(x - half, y - 24, half * 2, 46, 6); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(L.home - 7, y + 22); g.lineTo(L.home, y + 30); g.lineTo(L.home + 7, y + 22); g.fill();
+  g.fillStyle = up ? '#fff' : INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(two, x, y + 9); g.font = `600 13px ${v.font}`; g.fillText(one, x, y - 11);
+}
+headerScene({ step, paint });
+}
+</script>

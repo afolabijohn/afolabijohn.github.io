@@ -283,10 +283,10 @@ def render() -> dict[str, str]:
         "chart_json": json.dumps(data, separators=(",", ":")),
         # Changes whenever the stylesheet does, so browsers don't keep an old copy.
         "css_version": hashlib.sha256((TEMPLATES / "style.css").read_bytes()).hexdigest()[:8],
-        # Decorative drawings in the yellow headers; style.css animates them.
-        "art_house": (TEMPLATES / "art-house.svg").read_text().strip(),
+        # The animated scenes in the yellow headers.
         "header_numbers": (TEMPLATES / "header-numbers.html").read_text().strip(),
         "header_scene": (TEMPLATES / "header-scene.html").read_text(),
+        "header_coaster": (TEMPLATES / "header-coaster.html").read_text(),
         "header_street": (TEMPLATES / "header-street.html").read_text(),
         "header_train": (TEMPLATES / "header-train.html").read_text().replace(
             "{{rail_stations}}", json.dumps(pd.read_csv(RAIL_JUNCTIONS).junction.unique().tolist())),

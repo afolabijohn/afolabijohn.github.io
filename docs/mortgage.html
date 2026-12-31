@@ -5,23 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What a rate rise does to a mortgage</title>
 <meta name="description" content="What a 1% rate rise does to a monthly mortgage payment, and what UK borrowers coming off a fix really faced, explained with Bank of England data.">
-<link rel="stylesheet" href="style.css?v=e085238d">
+<link rel="stylesheet" href="style.css?v=52dc5934">
 </head>
 <body>
-<header class="band yellow"><svg class="art" viewBox="0 0 320 340" aria-hidden="true" focusable="false">
-  <g class="coin c1"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
-  <g class="coin c2"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
-  <g class="coin c3"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
-  <path class="solid" d="M200 230V152h44v100"/>
-  <path class="solid" d="M70 340V236L160 164l90 72v104"/>
-  <path d="M48 254L160 164l112 90"/>
-  <path d="M140 340v-58h40v58M94 262h28v28H94zM108 262v28M94 276h28M198 262h28v28h-28zM212 262v28M198 276h28"/>
-  <path d="M20 338h280"/>
-</svg><div class="in">
+<header class="band yellow scene coaster"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
   <a class="nav" href="index.html">All projects</a>
   <h1>What does a 1% rate rise do to a monthly mortgage payment?</h1>
   <p class="lead">On a £200,000 mortgage over 25 years, it adds about £100 a month: £94 when rates are low, £125 when they are high. But people coming off a fix rarely face just 1 point. In August 2023, a 2-year fix ending meant going from 1.23% to 6.18%: £491 a month more.</p>
-</div></header>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Average 2-year fix on £200,000. Drag to explore.</span></div></header>
 <main>
 <section class="band yellow"><div class="in">
   <h2>Try it with your own mortgage</h2>
@@ -249,5 +240,170 @@ const sizes = new ResizeObserver(drawAll); sizes.observe($('ratesPlot')); sizes.
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
 }
 </script>
+<script>
+// Runs an animated page header. A scene supplies step(seconds, view) and paint(g, view);
+// this looks after sizing, the pause button, the pointer and visitors who want less motion.
+function headerScene({ step, paint, click }) {
+  const canvas = document.getElementById('scene'), header = canvas.parentElement, button = document.getElementById('still');
+  const g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const view = { w: 0, h: 0, top: 0, pointer: null, held: false, font: getComputedStyle(document.body).fontFamily };
+  let visible = true, paused = false, running = false, last = 0;
+  const draw = () => { g.clearRect(0, 0, view.w, view.h); paint(g, view); };
+  function measure() {
+    const box = header.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 2);
+    view.w = box.width; view.h = box.height; canvas.width = view.w * ratio; canvas.height = view.h * ratio;
+    view.top = header.querySelector('.in').getBoundingClientRect().bottom - box.top;   // scenes stay below the words
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function frame(now) {
+    if (!running) return;
+    step(Math.min((now - last) / 1000, .033), view); last = now; draw(); requestAnimationFrame(frame);
+  }
+  function update() {
+    header.querySelector('.controls').hidden = calm.matches; button.textContent = paused ? 'Play animation' : 'Pause animation';
+    const go = visible && !paused && !calm.matches;
+    if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    if (!go) running = false;
+  }
+  button.onclick = () => { paused = !paused; update(); };
+  const at = e => { const r = header.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  for (const type of ['pointerdown', 'pointermove']) header.addEventListener(type, e => view.pointer = at(e));
+  header.addEventListener('pointerdown', e => view.held = !e.target.closest('a,button'));
+  addEventListener('pointerup', () => view.held = false);
+  for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => { view.pointer = null; view.held = false; });
+  header.addEventListener('click', e => { if (click && running && !e.target.closest('a,button')) click(at(e), view); });
+  calm.addEventListener('change', update);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(header);   // no work when scrolled away
+  new ResizeObserver(() => { measure(); if (!running) draw(); }).observe(header);
+  measure();
+  if (calm.matches) for (let i = 0; i < 200; i++) step(.05, view);                    // one still from ten seconds in
+  draw(); update();
+}
+</script>
+
+<script>
+// Mortgage page header: a rollercoaster whose track is the real average 2-year fixed rate, month
+// by month. A house rides it, towing a cart with one coin for every £100 of monthly payment, so
+// the pile grows as rates climb. Every figure shown comes from this page's own data and formula.
+{
+const D = JSON.parse(document.getElementById('data').textContent), RATES = D.rates.fix2_75, LAST = RATES.length - 1;
+const INK = '#161616', RED = '#a82600', PALE = '#ffe680', TOP_RATE = Math.max(...RATES);
+const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b), rand = (a, b) => a + Math.random() * (b - a);
+const monthly = RATES.map(r => payment(D.loan, r, D.years));   // payment() is the calculator's formula, above
+const index = m => D.months.indexOf(m), low = RATES.indexOf(Math.min(...RATES));
+const SIGNS = [[index('2022-09'), 'Mini-budget'], [low, `Lowest: ${RATES[low].toFixed(2)}%`]].filter(s => s[0] >= 0);
+
+let at = Math.max(index('2020-03'), 0), speed = 3, rest = 0, dragX = null, clock = 0, coins = Math.round(monthly[Math.round(at)] / 100), loose = [];
+
+// Rate at any point along the track: a smooth curve that passes exactly through every month.
+function rate(x) {
+  const i = clamp(Math.floor(x), 0, LAST), t = clamp(x - i, 0, 1), v = k => RATES[clamp(k, 0, LAST)];
+  const a = v(i - 1), b = v(i), c = v(i + 1), d = v(i + 2);
+  return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+// Screen layout: how wide a month is, where the house sits, and how tall one rate point is.
+function layout(v) {
+  const small = v.w < 700, ground = v.h - 72;
+  return { small, ground, month: small ? 22 : 30, home: v.w * (small ? .56 : .6), point: (ground - v.top - 142) / TOP_RATE };
+}
+const trackY = (L, x) => L.ground - 22 - rate(x) * L.point;
+
+function step(dt, v) {
+  const L = layout(v); clock += dt;
+  if (v.held && v.pointer && (dragX !== null || v.pointer[1] > v.top)) {      // dragging moves the track under the house
+    if (dragX !== null) { const move = (dragX - v.pointer[0]) / L.month; at += move; speed = clamp(speed * .7 + move / dt * .3, -40, 40); }
+    dragX = v.pointer[0]; rest = 0;
+  } else {
+    dragX = null;
+    const slope = (rate(at + .5) - rate(at - .5)) * L.point / L.month;         // slower uphill, faster downhill
+    speed += (clamp(3.2 - slope * 2.6, 1.3, 6) - speed) * Math.min(1, dt * 1.8);
+    at += speed * dt;
+  }
+  if (at >= LAST) { at = LAST; speed = 0; rest += dt; if (rest > 4 && !v.held) { at = 0; rest = 0; loose = []; } }   // wait at today, then ride again from 1995
+  at = Math.max(at, 0);
+  const due = Math.round(monthly[Math.round(at)] / 100);
+  while (coins < due) loose.push({ slot: coins++, age: 0 });                   // a new coin drops into the cart
+  while (coins > due) { coins--; loose = loose.filter(c => c.slot !== coins); loose.push({ gone: true, age: 0, vx: rand(-90, -30), vy: rand(-190, -120) }); }
+  for (const c of loose) c.age += dt;
+  loose = loose.filter(c => c.age < (c.gone ? 1.4 : .5));
+}
+
+function coin(g, x, y) {
+  g.fillStyle = PALE; g.strokeStyle = INK; g.lineWidth = 1.8; g.beginPath(); g.ellipse(x, y, 8, 4, 0, 0, 7); g.fill(); g.stroke();
+}
+function vehicle(g, L, x, draw) {                              // stands on the track at month x, tilted with the slope
+  const half = 15 / L.month, y1 = trackY(L, x - half), y2 = trackY(L, x + half);
+  g.save(); g.translate(L.home + (x - at) * L.month, (y1 + y2) / 2); g.rotate(Math.atan2(y2 - y1, 30));
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.lineJoin = 'round'; draw();
+  for (const a of [-13, 13]) { g.fillStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(a, -6, 5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a, -6); g.lineTo(a + 5 * Math.cos(at * 5), -6 + 5 * Math.sin(at * 5)); g.stroke(); }
+  g.restore();
+}
+function label(g, font, text, x, y, size, fill, ink) {
+  g.font = `700 ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const half = g.measureText(text).width / 2 + 8;
+  g.fillStyle = fill; g.beginPath(); g.roundRect(x - half, y - size * .85, half * 2, size * 1.7, 4); g.fill(); g.fillStyle = ink; g.fillText(text, x, y + 1);
+}
+
+function paint(g, v) {
+  const L = layout(v), sx = x => L.home + (x - at) * L.month;
+  const first = Math.max(0, Math.floor(at - L.home / L.month) - 1), last = Math.min(LAST, Math.ceil(at + (v.w - L.home) / L.month) + 1);
+  // clouds, drifting slowest
+  g.strokeStyle = INK; g.lineWidth = 2; g.globalAlpha = .22;
+  const drift = at * L.month * .15 + clock * 5;
+  for (let k = Math.floor(drift / 330) - 1; k * 330 - drift < v.w + 80; k++) {
+    const x = k * 330 + 80 * Math.sin(k * 5.3) - drift, y = v.top + 68 + 16 * Math.sin(k * 9.1);
+    g.beginPath(); g.arc(x - 20, y - 10, 10, Math.PI * .5, Math.PI * 1.5); g.arc(x, y - 18, 15, Math.PI * 1.1, Math.PI * 1.9); g.arc(x + 20, y - 10, 10, Math.PI * 1.5, Math.PI * .5); g.closePath(); g.stroke();
+  }
+  // wooden supports: a post for every month, braced every other one
+  g.globalAlpha = .3; g.lineWidth = 1.6; g.beginPath();
+  for (let i = first; i <= last; i++) {
+    const x = sx(i), y = trackY(L, i) + 5; g.moveTo(x, y); g.lineTo(x, L.ground);
+    if (i < last) { const n = trackY(L, i + 1) + 5; if (i % 2) { g.moveTo(x, y); g.lineTo(sx(i + 1), L.ground); } else { g.moveTo(x, L.ground); g.lineTo(sx(i + 1), n); } }
+  }
+  g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = INK; g.fillRect(0, L.ground, v.w, 2.5);
+  // the track: two rails, red wherever the rate rose at least a quarter point in the month
+  for (let i = first; i < last; i++) {
+    g.strokeStyle = RATES[i + 1] - RATES[i] >= .25 ? RED : INK;
+    for (const [d, w] of [[0, 3.5], [6, 1.8]]) { g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (let t = 0; t <= 1.001; t += .125) g.lineTo(sx(i + t), trackY(L, i + t) + d); g.stroke(); }
+  }
+  g.lineCap = 'butt';
+  if (last === LAST) { g.fillStyle = INK; g.fillRect(sx(LAST) + 34, trackY(L, LAST) - 18, 5, 24); g.fillRect(sx(LAST), trackY(L, LAST) - 1, 36, 3); }   // buffers: the data ends here
+  for (let i = first; i <= last; i++) if (D.months[i].endsWith('-01')) {       // years along the ground
+    g.fillStyle = INK; g.fillRect(sx(i) - 1, L.ground, 2, 7); g.font = `600 12px ${v.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(D.months[i].slice(0, 4), sx(i), L.ground + 14);
+  }
+  for (const [i, text] of SIGNS) if (i >= first - 4 && i <= last + 4) label(g, v.font, text, sx(i), L.ground - 13, 12, INK, '#ffd633');
+
+  // the coin cart, then the house
+  const behind = at - 46 / L.month, slot = n => [-14 + (n % 3) * 14, -21 - Math.floor(n / 3) * 5.5];
+  const cx = sx(behind), cy = trackY(L, behind);
+  g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx + 18, trackY(L, behind + 18 / L.month) - 12); g.lineTo(L.home - 18, trackY(L, at - 18 / L.month) - 12); g.stroke();
+  vehicle(g, L, behind, () => {
+    for (let n = 0; n < coins; n++) {
+      const [x, y] = slot(n), falling = loose.find(c => !c.gone && c.slot === n), t = falling ? Math.min(falling.age / .4, 1) : 1;
+      coin(g, x, y - (1 - t * t) * 55);
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-24, -22); g.lineTo(24, -22); g.lineTo(20, -8); g.lineTo(-20, -8); g.closePath(); g.fill(); g.stroke();
+  });
+  for (const c of loose) if (c.gone) { g.globalAlpha = 1 - c.age / 1.4; coin(g, cx + c.vx * c.age, cy - 42 + c.vy * c.age + 260 * c.age * c.age); g.globalAlpha = 1; }
+  const i = Math.round(at), up = i >= 12 && RATES[i] - RATES[i - 12] >= 1;       // red when a full point dearer than a year before
+  vehicle(g, L, at, () => {
+    g.fillStyle = up ? '#ffc9b5' : PALE; g.beginPath(); g.rect(8, -60, 7, 16); g.fill(); g.stroke();   // chimney
+    g.beginPath(); g.rect(-19, -38, 38, 28); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-26, -37); g.lineTo(0, -60); g.lineTo(26, -37); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 1.8; g.strokeRect(-13, -31, 9, 9); g.strokeRect(4, -31, 9, 21);
+  });
+  // what that month cost
+  const y = trackY(L, at) - 94, one = `${NAMES[+D.months[i].slice(5) - 1]} ${D.months[i].slice(0, 4)}: ${RATES[i].toFixed(2)}%`, two = `£${Math.round(monthly[i]).toLocaleString('en-GB')} a month`;
+  g.font = `800 18px ${v.font}`; const half = Math.max(g.measureText(two).width / 2, 76) + 12, x = clamp(L.home, half + 6, v.w - half - 6);
+  g.fillStyle = up ? RED : '#fff'; g.strokeStyle = up ? RED : INK; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(x - half, y - 24, half * 2, 46, 6); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(L.home - 7, y + 22); g.lineTo(L.home, y + 30); g.lineTo(L.home + 7, y + 22); g.fill();
+  g.fillStyle = up ? '#fff' : INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(two, x, y + 9); g.font = `600 13px ${v.font}`; g.fillText(one, x, y - 11);
+}
+headerScene({ step, paint });
+}
+</script>
+
 </body>
 </html>

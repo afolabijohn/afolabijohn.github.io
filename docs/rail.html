@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finding the right track</title>
 <meta name="description" content="How to tell which railway track a defect is on from noisy GPS, explained with an animation on real UK track layouts.">
-<link rel="stylesheet" href="style.css?v=e085238d">
+<link rel="stylesheet" href="style.css?v=52dc5934">
 </head>
 <body>
 <header class="band yellow scene"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
@@ -199,7 +199,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 function headerScene({ step, paint, click }) {
   const canvas = document.getElementById('scene'), header = canvas.parentElement, button = document.getElementById('still');
   const g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const view = { w: 0, h: 0, top: 0, pointer: null, font: getComputedStyle(document.body).fontFamily };
+  const view = { w: 0, h: 0, top: 0, pointer: null, held: false, font: getComputedStyle(document.body).fontFamily };
   let visible = true, paused = false, running = false, last = 0;
   const draw = () => { g.clearRect(0, 0, view.w, view.h); paint(g, view); };
   function measure() {
@@ -221,7 +221,9 @@ function headerScene({ step, paint, click }) {
   button.onclick = () => { paused = !paused; update(); };
   const at = e => { const r = header.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   for (const type of ['pointerdown', 'pointermove']) header.addEventListener(type, e => view.pointer = at(e));
-  for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => view.pointer = null);
+  header.addEventListener('pointerdown', e => view.held = !e.target.closest('a,button'));
+  addEventListener('pointerup', () => view.held = false);
+  for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => { view.pointer = null; view.held = false; });
   header.addEventListener('click', e => { if (click && running && !e.target.closest('a,button')) click(at(e), view); });
   calm.addEventListener('change', update);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(header);   // no work when scrolled away

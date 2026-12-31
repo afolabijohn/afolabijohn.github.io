@@ -1,0 +1,129 @@
+<script>
+// Homepage header: numbers rain down, gather into a picture of each project, then
+// burst apart and rain again. Decoration only; none of the digits are real data.
+{
+const canvas = document.getElementById('shower'), header = canvas.parentElement, button = document.getElementById('still');
+const g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const stacked = matchMedia('(max-width:1100px)');           // same width as the .shower rule in style.css
+const COLS = 24, ROWS = 20, RAIN = 2.4, SHAPE = 5.8;       // picture grid; seconds spent in each state
+const rand = (a, b) => a + Math.random() * (b - a), digit = () => String(Math.floor(Math.random() * 10));
+
+// Each picture is drawn in black on a small 240 x 200 canvas ("cut" rubs parts out again).
+// Every grid square whose middle is black becomes the resting place of one digit.
+const PICTURES = [
+  (fill) => [[0, 60], [50, 100], [100, 80], [150, 140], [200, 190]].forEach(([x, h]) => fill(x, 200 - h, 40, h)),
+  (fill, cut, p) => {                                       // house
+    fill(170, 20, 30, 70); p.beginPath(); p.moveTo(120, 0); p.lineTo(238, 100); p.lineTo(2, 100); p.fill();
+    fill(30, 100, 180, 100); cut(50, 120, 30, 30); cut(160, 120, 30, 30); cut(100, 140, 40, 60);
+  },
+  (fill, cut, p) => {                                       // pound sign
+    p.font = '900 270px "Avenir Next","Segoe UI",system-ui,sans-serif'; p.textAlign = 'center';
+    p.fillText('£', 120, 198);
+  },
+  (fill, cut, p) => {                                       // train
+    p.beginPath(); p.moveTo(0, 60); p.lineTo(180, 60); p.lineTo(238, 125); p.lineTo(238, 150); p.lineTo(0, 150); p.fill();
+    cut(20, 80, 30, 30); cut(70, 80, 30, 30); cut(120, 80, 30, 30); cut(170, 80, 20, 30);
+    for (const x of [40, 90, 160, 210]) { p.beginPath(); p.arc(x, 160, 15, 0, 7); p.fill(); }
+    fill(0, 180, 240, 10);
+  },
+].map(draw => {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 200;
+  const p = c.getContext('2d', { willReadFrequently: true });
+  draw((...r) => p.fillRect(...r), (...r) => p.clearRect(...r), p);
+  const px = p.getImageData(0, 0, 240, 200).data, cells = [];
+  for (let r = ROWS - 1; r >= 0; r--) for (let q = 0; q < COLS; q++)   // bottom row first: pictures build upwards
+    if (px[((r * 10 + 5) * 240 + q * 10 + 5) * 4 + 3] > 127) cells.push([q, r]);
+  return cells;
+});
+
+let w, h, cell, left, top, words = [], mouse = null, picture = 0, state = 'rain', clock = 0, last = 0, running = false, paused = false;
+const bits = Array.from({ length: Math.max(...PICTURES.map(p => p.length)) + 50 }, () => ({ d: digit(), size: rand(.8, 2.1), s: 1, a: 0, vx: 0, vy: 0, home: null, wait: 0 }));
+
+function measure() {
+  const ratio = Math.min(devicePixelRatio || 1, 2), box = header.getBoundingClientRect(), old = w;
+  w = box.width; h = box.height; canvas.width = w * ratio; canvas.height = h * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  // Where the words are, so numbers can fade right down behind them.
+  words = [...header.querySelectorAll('.in > *, #still')].map(el => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const b = r.getBoundingClientRect(); return [b.left - box.left - 14, b.top - box.top - 10, b.right - box.left + 14, b.bottom - box.top + 10];
+  });
+  const inner = header.querySelector('.in').getBoundingClientRect(), right = inner.right - box.left;
+  const text = words.slice(0, -1);                          // all but the pause button, which is last
+  const textRight = Math.max(...text.map(b => b[2])), textBottom = Math.max(...text.map(b => b[3]));
+  if (!stacked.matches) {                                           // beside the words
+    cell = Math.min((right - textRight - 16) / COLS, h * .84 / ROWS, 20); top = (h - cell * ROWS) / 2;
+  } else {                                                  // below them
+    cell = Math.min((right - (inner.left - box.left)) / COLS, (h - textBottom - 60) / ROWS); top = h - cell * ROWS - 46;  // room for the button
+  }
+  left = !stacked.matches ? right - cell * COLS : (w - cell * COLS) / 2;
+  if (!old) for (const b of bits) { b.x = rand(0, w); b.y = rand(-h * 1.3, 0); }
+}
+const homeOf = b => [left + (b.home[0] + .5) * cell, top + (b.home[1] + .5) * cell];
+
+function gather() {
+  const cells = PICTURES[picture], order = bits.map((_, i) => i).sort(() => Math.random() - .5);
+  bits.forEach(b => b.home = null);
+  cells.forEach((c, i) => { const b = bits[order[i]]; b.home = c; b.wait = (ROWS - c[1]) / ROWS * .8 + rand(0, .25); });
+}
+function burst() {
+  for (const b of bits) if (b.home) { b.home = null; b.vx = rand(-260, 260); b.vy = rand(-420, -60); }
+  picture = (picture + 1) % PICTURES.length;
+}
+
+function step(dt) {
+  clock += dt;
+  if (state === 'rain' && clock > RAIN) { state = 'picture'; clock = 0; gather(); }
+  else if (state === 'picture' && clock > SHAPE) { state = 'rain'; clock = 0; burst(); }
+  for (const b of bits) {
+    b.wait -= dt;
+    if (b.home && b.wait <= 0) {                            // a spring pulls it home, with a slight overshoot
+      const [x, y] = homeOf(b); b.vx += ((x - b.x) * 45 - b.vx * 10) * dt; b.vy += ((y - b.y) * 45 - b.vy * 10) * dt;
+    } else {                                                // rain: bigger numbers look nearer, so fall faster
+      b.vx -= b.vx * 1.5 * dt; b.vy += (90 * b.size + 60 - b.vy) * 2.2 * dt;
+      if (Math.random() < dt * .7) b.d = digit();
+      if (b.y > h + 30) { b.y = rand(-90, -20); b.x = rand(0, w); b.vx = 0; }
+    }
+    if (mouse) {                                            // numbers scatter away from the pointer
+      const dx = b.x - mouse[0], dy = b.y - mouse[1], dist = Math.hypot(dx, dy) || 1;
+      if (dist < 100) { const push = (100 - dist) * 60 * dt; b.vx += dx / dist * push; b.vy += dy / dist * push; }
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    const ease = Math.min(1, dt * 6);
+    b.s += ((b.home ? 1 : b.size) - b.s) * ease; b.a += ((b.home ? .92 : .3) - b.a) * ease;
+  }
+}
+function paint() {
+  g.clearRect(0, 0, w, h); g.fillStyle = '#161616'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const unit = Math.max(cell * 1.2, 8), family = getComputedStyle(document.body).fontFamily;
+  for (const b of bits) {
+    const overWords = words.some(r => b.x > r[0] && b.x < r[2] && b.y > r[1] && b.y < r[3]);
+    const inPicture = state === 'picture' && !b.home && b.x > left && b.x < left + cell * COLS && b.y > top && b.y < top + cell * ROWS;
+    g.globalAlpha = overWords || inPicture ? Math.min(b.a, .07) : b.a;
+    g.font = `700 ${Math.round(unit * b.s)}px ${family}`; g.fillText(b.d, b.x, b.y);
+  }
+}
+function frame(now) {
+  if (!running) return;
+  step(Math.min((now - last) / 1000, .033)); last = now; paint(); requestAnimationFrame(frame);
+}
+function still() {                                          // the finished bar chart, not moving
+  picture = 0; gather(); for (const b of bits) { b.s = 1; b.a = b.home ? .92 : 0; if (b.home) [b.x, b.y] = homeOf(b); }
+  paint();
+}
+let visible = true;
+function update() {
+  button.hidden = calm.matches; button.textContent = paused ? 'Play animation' : 'Pause animation';
+  const go = visible && !paused && !calm.matches;
+  if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+  if (!go) running = false;
+  if (calm.matches) still();
+}
+button.onclick = () => { paused = !paused; update(); };
+header.addEventListener('pointermove', e => { const r = header.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; });
+for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => mouse = null);
+calm.addEventListener('change', update);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(header);   // no work when scrolled away
+new ResizeObserver(() => { measure(); if (calm.matches) still(); else if (!running) paint(); }).observe(header);
+measure(); update();
+}
+</script>

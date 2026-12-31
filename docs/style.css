@@ -87,7 +87,8 @@ details.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:t
 details.numbers th,details.numbers td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}
 details.numbers th:first-child,details.numbers td:first-child{text-align:left}
 
-/* header drawings: a house with coins rising like chimney smoke, and a train.
+/* header drawings: numbers dropping into a bar chart (homepage), a house with
+   coins rising like chimney smoke, and a train.
    They sit on the header's bottom edge, clear of the text. */
 header.band{position:relative;overflow:hidden}
 header .in{position:relative}
@@ -96,6 +97,8 @@ header .in{position:relative}
 .art text{fill:#161616;stroke:none;font:700 26px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;text-anchor:middle}
 .art .ties{stroke-dasharray:3 13;stroke-width:14;stroke-linecap:butt;opacity:.35}
 .art.wide{-webkit-mask:linear-gradient(90deg,transparent,#000 18% 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+.art .num{font-size:46px;font-variant-numeric:tabular-nums}
+.art.numbers{overflow:visible}
 .coin circle{fill:#ffe680}
 .spin{transform-box:fill-box;transform-origin:center}
 /* resting places, used when the visitor has asked for less motion */
@@ -105,9 +108,15 @@ header .in{position:relative}
   .coin{animation:rise 12s linear infinite}
   .c2{animation-delay:-4s}.c3{animation-delay:-8s}
   .spin{animation:spin 6s ease-in-out infinite}
+  /* --i is the landing order: bottom row first, each a quarter second after the last */
+  .num{animation:drop 14s calc(var(--i)*.25s) infinite backwards}
   .train{animation:pass 16s linear infinite}
 }
 @keyframes rise{0%{transform:translate(0,30px);opacity:1}35%{transform:translate(12px,-32px)}65%{transform:translate(-6px,-86px);opacity:1}100%{transform:translate(8px,-148px);opacity:0}}
+/* fall, small bounce, hold as a chart, then drop out through the floor */
+@keyframes drop{0%{transform:translateY(-460px);animation-timing-function:ease-in}7%{transform:none;animation-timing-function:ease-out}8.5%{transform:translateY(-9px);animation-timing-function:ease-in}10%,80%{transform:none;animation-timing-function:ease-in}87%,100%{transform:translateY(400px)}}
 @keyframes spin{50%{transform:scaleX(.25)}}
 @keyframes pass{from{transform:translate(-290px,0)}to{transform:translate(330px,0)}}
-@media(max-width:860px){header.band:has(.art){padding-bottom:150px}.art{height:140px}}
+@media(max-width:860px){header.band:has(.art){padding-bottom:150px}.art{height:140px}
+  /* the text is directly above on phones, so numbers fade in below it */
+  .art.numbers{overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%);mask:linear-gradient(transparent,#000 18%)}}

@@ -86,3 +86,28 @@ details.numbers div{max-height:360px;overflow:auto}
 details.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 details.numbers th,details.numbers td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}
 details.numbers th:first-child,details.numbers td:first-child{text-align:left}
+
+/* header drawings: a house with coins rising like chimney smoke, and a train.
+   They sit on the header's bottom edge, clear of the text. */
+header.band{position:relative;overflow:hidden}
+header .in{position:relative}
+.art{position:absolute;bottom:0;right:max(5vw,calc((100% - 1120px)/2));height:min(88%,340px,calc((100vw - 640px)*.48));fill:none;stroke:#161616;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
+.art .solid{fill:var(--mark)}
+.art text{fill:#161616;stroke:none;font:700 26px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;text-anchor:middle}
+.art .ties{stroke-dasharray:3 13;stroke-width:14;stroke-linecap:butt;opacity:.35}
+.art.wide{-webkit-mask:linear-gradient(90deg,transparent,#000 18% 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+.coin circle{fill:#ffe680}
+.spin{transform-box:fill-box;transform-origin:center}
+/* resting places, used when the visitor has asked for less motion */
+.c1{transform:translate(0,-32px)}.c2{transform:translate(12px,-80px)}.c3{transform:translate(-4px,-126px)}
+.train{transform:translate(22px,0)}
+@media(prefers-reduced-motion:no-preference){
+  .coin{animation:rise 12s linear infinite}
+  .c2{animation-delay:-4s}.c3{animation-delay:-8s}
+  .spin{animation:spin 6s ease-in-out infinite}
+  .train{animation:pass 16s linear infinite}
+}
+@keyframes rise{0%{transform:translate(0,30px);opacity:1}35%{transform:translate(12px,-32px)}65%{transform:translate(-6px,-86px);opacity:1}100%{transform:translate(8px,-148px);opacity:0}}
+@keyframes spin{50%{transform:scaleX(.25)}}
+@keyframes pass{from{transform:translate(-290px,0)}to{transform:translate(330px,0)}}
+@media(max-width:860px){header.band:has(.art){padding-bottom:150px}.art{height:140px}}

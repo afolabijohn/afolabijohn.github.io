@@ -1,0 +1,10 @@
+<svg class="art" viewBox="0 0 320 340" aria-hidden="true" focusable="false">
+  <g class="coin c1"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
+  <g class="coin c2"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
+  <g class="coin c3"><g class="spin"><circle cx="222" cy="150" r="21"/><text x="222" y="159">£</text></g></g>
+  <path class="solid" d="M200 230V152h44v100"/>
+  <path class="solid" d="M70 340V236L160 164l90 72v104"/>
+  <path d="M48 254L160 164l112 90"/>
+  <path d="M140 340v-58h40v58M94 262h28v28H94zM108 262v28M94 276h28M198 262h28v28h-28zM212 262v28M198 276h28"/>
+  <path d="M20 338h280"/>
+</svg>

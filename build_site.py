@@ -283,6 +283,9 @@ def render() -> dict[str, str]:
         "chart_json": json.dumps(data, separators=(",", ":")),
         # Changes whenever the stylesheet does, so browsers don't keep an old copy.
         "css_version": hashlib.sha256((TEMPLATES / "style.css").read_bytes()).hexdigest()[:8],
+        # Decorative drawings in the yellow headers; style.css animates them.
+        "art_house": (TEMPLATES / "art-house.svg").read_text().strip(),
+        "art_train": (TEMPLATES / "art-train.svg").read_text().strip(),
         "old_high": f"£{round(data['oldHigh'], -4):,}",
     }
 

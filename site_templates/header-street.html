@@ -1,0 +1,110 @@
+<script>
+// Loan page header: a street of homes from this page's own made-up tape. A magnifying glass
+// checks each price against the same limits as "Try to fool it", so every flag is a real result.
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const INK = '#161616', RED = '#a82600', PALE = '#ffe680', SPEED = 42;
+const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const pounds = n => '£' + Math.round(n).toLocaleString('en-GB');
+const ordinary = D.regions.map((_, r) => D.homes.filter(h => h[0] === r && h[2] === 0));   // homes neither method flags
+const SIZE = { 'Detached': [100, 56], 'Semi-detached': [88, 54], 'Terraced': [58, 60], 'Flat': [76, 92], 'Bungalow': [98, 34] };   // width, wall height
+
+let street = [], end = 0, moved = 0, region = Math.floor(rand(0, D.regions.length));
+const tagAbove = s => s.wall + (s.type === 'Flat' ? 24 : 52);   // how far a price tag sits above the ground
+const lens = { x: 0, y: 0, dwell: 0, over: null, alarm: 0, ready: false };
+
+function addRegion() {                                      // a signpost, then five neighbours, one with a typo
+  region = (region + 1 + Math.floor(rand(0, D.regions.length - 1))) % D.regions.length;
+  street.push({ sign: D.regions[region], x: end + 50 }); end += 118;
+  const typo = Math.floor(rand(1, 5));
+  for (let i = 0; i < 5; i++) {
+    const [r, k, , t] = pick(ordinary[region]), type = D.types[t];
+    const price = k * 1000 * (i === typo ? pick([.1, .1, 10, .001]) : 1);   // a missing zero, an extra one, or typed in thousands
+    const [low, usual, high] = D.limits[D.regions[r] + '|' + type], [width, wall] = SIZE[type] || SIZE.Terraced;
+    const room = Math.max(width, 98) + 14;
+    street.push({ x: end + room / 2, width, wall, type, price, usual, wrong: price < low || price > high, seen: 0 });
+    end += room;
+  }
+}
+
+function step(dt, v) {
+  moved += SPEED * dt;
+  while (end < moved + v.w + 300) addRegion();
+  street = street.filter(s => s.x > moved - 150);
+  const ground = v.h - 62, homes = street.filter(s => !s.sign);
+  for (const s of homes) if (s.seen) s.seen = Math.min(s.seen + dt * 3, 1);
+  // The visitor holds the glass when their pointer is over the street; otherwise it finds the next home itself.
+  const held = v.pointer && v.pointer[1] > v.top;
+  const next = held ? homes.find(s => Math.abs(s.x - moved - v.pointer[0]) < 52)
+    : lens.alarm > .25 && lens.over ? lens.over            // stay on a typo while the alarm rings
+    : homes.find(s => !s.seen && s.x - moved > v.w * .3 && s.x - moved < v.w - 60);
+  const tx = held ? v.pointer[0] : next ? next.x - moved - SPEED / 5 : v.w * .85, ty = held ? v.pointer[1] : next ? ground - tagAbove(next) : ground - 90;
+  if (!lens.ready) { lens.x = v.w * .5; lens.y = ground - 90; lens.ready = true;
+    for (const s of homes) if (s.x < v.w * .34) s.seen = 1; }                       // those already behind the glass count as checked
+  const ease = 1 - Math.exp(-dt * (held ? 16 : 5));
+  lens.x += (tx - lens.x) * ease; lens.y += (ty - lens.y) * ease;
+  const near = next && Math.abs(next.x - moved - lens.x) < (held ? 52 : 12);
+  lens.dwell = near && next === lens.over ? lens.dwell + dt : 0; lens.over = next;
+  if (near && !next.seen && lens.dwell > (held ? .2 : .45)) { next.seen = .01; if (next.wrong) lens.alarm = 1; }
+  lens.alarm = Math.max(0, lens.alarm - dt * .8);
+}
+
+function home(g, s, x, ground, font) {
+  const { width: w, wall: h, type } = s, left = x - w / 2, top = ground - h, flagged = s.seen && s.wrong;
+  g.strokeStyle = flagged ? RED : INK; g.fillStyle = flagged ? '#ffc9b5' : PALE; g.lineWidth = 2.5; g.setLineDash([]);
+  g.beginPath(); g.rect(left, top, w, h); g.fill(); g.stroke();
+  const windows = [], doors = [];
+  if (type === 'Flat') { for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) if (r < 2 || q !== 1) windows.push([left + 10 + q * 22, top + 10 + r * 27]); doors.push(x); }
+  else {
+    g.beginPath(); g.moveTo(left - 7, top); g.lineTo(x, top - 30); g.lineTo(left + w + 7, top); g.closePath(); g.fill(); g.stroke();
+    if (type === 'Terraced') { windows.push([left + 8, top + 9], [left + 36, top + 9], [left + 8, top + 34]); doors.push(left + 43); }
+    else if (type === 'Semi-detached') { windows.push([left + 8, top + 9], [left + w - 22, top + 9]); doors.push(x - 14, x + 14); g.beginPath(); g.moveTo(x, top - 30); g.lineTo(x, ground); g.stroke(); }
+    else if (type === 'Bungalow') { windows.push([left + 12, top + 9], [left + w - 26, top + 9]); doors.push(x); }
+    else { windows.push([left + 10, top + 9], [left + w - 24, top + 9], [left + 10, top + 33], [left + w - 24, top + 33]); doors.push(x); }
+  }
+  g.lineWidth = 2; for (const [a, b] of windows) g.strokeRect(a, b, 14, 13);
+  for (const d of doors) g.strokeRect(d - 7, ground - 22, 14, 22);
+  // price tag
+  const label = pounds(s.price), y = ground - tagAbove(s);
+  g.font = `700 14px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const half = g.measureText(label).width / 2 + 8;
+  g.fillStyle = flagged ? RED : '#fff'; g.strokeStyle = flagged ? RED : INK;
+  g.beginPath(); g.roundRect(x - half, y - 12, half * 2, 24, 5); g.fill(); g.stroke();
+  g.fillStyle = flagged ? '#fff' : INK; g.fillText(label, x, y + 1);
+  if (!s.seen) return;
+  const pop = s.seen * (2.2 - 1.2 * s.seen);                 // grows a touch past full size, then settles
+  if (flagged) {
+    g.fillStyle = RED; g.font = `600 12px ${font}`; g.fillText(`usually ${pounds(Number(s.usual.toPrecision(2)))}`, x, ground + 13);
+    g.save(); g.translate(x + half - 6, y - 12); g.scale(1, pop); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -30); g.stroke();
+    g.beginPath(); g.moveTo(0, -30); g.lineTo(20, -23); g.lineTo(0, -15); g.fill(); g.restore();
+  } else {
+    g.save(); g.translate(x + half, y - 11); g.scale(pop, pop); g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-3.5, 0); g.lineTo(-1, 3); g.lineTo(4, -3); g.stroke(); g.restore();
+  }
+}
+function scenery(g, v) {
+  const ground = v.h - 62;
+  g.fillStyle = INK; g.fillRect(-50, ground, v.w + 100, 2.5);
+  for (const s of street) {
+    const x = s.x - moved; if (x < -120 || x > v.w + 120) continue;
+    if (!s.sign) { home(g, s, x, ground, v.font); continue; }
+    g.fillStyle = INK; g.font = `700 13px ${v.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const words = s.sign.length > 13 ? s.sign.split(/ (?=[^ ]*$)/) : [s.sign], half = Math.max(...words.map(t => g.measureText(t).width)) / 2 + 9, tall = words.length * 16 + 10;
+    g.fillRect(x - 1.5, ground - 44, 3, 44); g.beginPath(); g.roundRect(x - half, ground - 44 - tall, half * 2, tall, 4); g.fill();
+    g.fillStyle = '#ffd633'; words.forEach((t, i) => g.fillText(t, x, ground - 44 - tall + 13 + i * 16)); g.fillStyle = INK;
+  }
+}
+function paint(g, v) {
+  scenery(g, v);
+  const R = 62, zoom = 1.25, { x, y } = lens;
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.fillStyle = '#fff3bd'; g.fill();
+  g.translate(x, y); g.scale(zoom, zoom); g.translate(-x, -y); scenery(g, v); g.restore();
+  g.strokeStyle = lens.alarm ? RED : INK; g.lineCap = 'round';
+  g.lineWidth = 6; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+  g.lineWidth = 11; g.beginPath(); g.moveTo(x + R * .76, y + R * .76); g.lineTo(x + R * 1.35, y + R * 1.35); g.stroke();
+  if (lens.alarm) { g.globalAlpha = lens.alarm; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R + (1 - lens.alarm) * 45, 0, 7); g.stroke(); g.globalAlpha = 1; }
+  g.lineCap = 'butt';
+}
+headerScene({ step, paint });
+}
+</script>

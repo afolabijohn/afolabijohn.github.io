@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="style.css?v={{css_version}}">
 </head>
 <body>
-<header class="band yellow">{{art_house}}<div class="in">
+<header class="band yellow scene"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
   <a class="nav" href="index.html">All projects</a>
   <h1>How do you spot a typo in a house price?</h1>
   <p class="lead">Compare each home with similar homes in its own region. In my tests that found {{new_recall}} of the wrong prices. Comparing every home with the national average found {{old_recall}}.</p>
-</div></header>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Move the glass yourself</span></div></header>
 <main>
 <section class="band"><div class="in">
   <h2>A £1 million home is normal in London and odd in Wales</h2>
@@ -184,5 +184,7 @@ const sizes = new ResizeObserver(draw); sizes.observe($('plot'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 }
 </script>
+{{header_scene}}
+{{header_street}}
 </body>
 </html>

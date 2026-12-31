@@ -1,9 +1,0 @@
-<svg class="art wide" viewBox="0 0 320 340" aria-hidden="true" focusable="false">
-  <path d="M0 318h320M0 330h320"/>
-  <path class="ties" d="M0 324h320"/>
-  <g class="train">
-    <path class="solid" d="M4 304v-54q0-8 8-8h118v62zM138 304v-62h92q14 0 24 14l18 26q4 6 4 12v10z"/>
-    <path d="M20 256h22v18H20zM54 256h22v18H54zM88 256h22v18H88zM154 256h22v18h-22zM188 256h22v18h-22zM224 256h18l14 20h-32zM130 296h8"/>
-    <g class="solid"><circle cx="30" cy="308" r="9"/><circle cx="104" cy="308" r="9"/><circle cx="164" cy="308" r="9"/><circle cx="244" cy="308" r="9"/></g>
-  </g>
-</svg>

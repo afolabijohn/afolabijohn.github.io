@@ -286,7 +286,10 @@ def render() -> dict[str, str]:
         # Decorative drawings in the yellow headers; style.css animates them.
         "art_house": (TEMPLATES / "art-house.svg").read_text().strip(),
         "header_numbers": (TEMPLATES / "header-numbers.html").read_text().strip(),
-        "art_train": (TEMPLATES / "art-train.svg").read_text().strip(),
+        "header_scene": (TEMPLATES / "header-scene.html").read_text(),
+        "header_street": (TEMPLATES / "header-street.html").read_text(),
+        "header_train": (TEMPLATES / "header-train.html").read_text().replace(
+            "{{rail_stations}}", json.dumps(pd.read_csv(RAIL_JUNCTIONS).junction.unique().tolist())),
         "old_high": f"£{round(data['oldHigh'], -4):,}",
     }
 

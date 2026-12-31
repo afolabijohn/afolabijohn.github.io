@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="style.css?v={{css_version}}">
 </head>
 <body>
-<header class="band yellow">{{art_train}}<div class="in">
+<header class="band yellow scene"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
   <a class="nav" href="index.html">All projects</a>
   <h1>Which track is the rail defect on?</h1>
   <p class="lead">{{lead}}</p>
-</div></header>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Tap to add a defect</span></div></header>
 <main>
 <section class="band"><div class="in">
   <h2>Watch an inspection train go through {{shown_layout}}</h2>
@@ -184,5 +184,7 @@ const sizes = new ResizeObserver(draw); sizes.observe($('stage'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 }
 </script>
+{{header_scene}}
+{{header_train}}
 </body>
 </html>

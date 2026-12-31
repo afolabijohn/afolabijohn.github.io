@@ -1,0 +1,38 @@
+<script>
+// Runs an animated page header. A scene supplies step(seconds, view) and paint(g, view);
+// this looks after sizing, the pause button, the pointer and visitors who want less motion.
+function headerScene({ step, paint, click }) {
+  const canvas = document.getElementById('scene'), header = canvas.parentElement, button = document.getElementById('still');
+  const g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const view = { w: 0, h: 0, top: 0, pointer: null, font: getComputedStyle(document.body).fontFamily };
+  let visible = true, paused = false, running = false, last = 0;
+  const draw = () => { g.clearRect(0, 0, view.w, view.h); paint(g, view); };
+  function measure() {
+    const box = header.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 2);
+    view.w = box.width; view.h = box.height; canvas.width = view.w * ratio; canvas.height = view.h * ratio;
+    view.top = header.querySelector('.in').getBoundingClientRect().bottom - box.top;   // scenes stay below the words
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function frame(now) {
+    if (!running) return;
+    step(Math.min((now - last) / 1000, .033), view); last = now; draw(); requestAnimationFrame(frame);
+  }
+  function update() {
+    header.querySelector('.controls').hidden = calm.matches; button.textContent = paused ? 'Play animation' : 'Pause animation';
+    const go = visible && !paused && !calm.matches;
+    if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    if (!go) running = false;
+  }
+  button.onclick = () => { paused = !paused; update(); };
+  const at = e => { const r = header.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  for (const type of ['pointerdown', 'pointermove']) header.addEventListener(type, e => view.pointer = at(e));
+  for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => view.pointer = null);
+  header.addEventListener('click', e => { if (click && running && !e.target.closest('a,button')) click(at(e), view); });
+  calm.addEventListener('change', update);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(header);   // no work when scrolled away
+  new ResizeObserver(() => { measure(); if (!running) draw(); }).observe(header);
+  measure();
+  if (calm.matches) for (let i = 0; i < 200; i++) step(.05, view);                    // one still from ten seconds in
+  draw(); update();
+}
+</script>

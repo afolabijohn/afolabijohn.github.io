@@ -5,22 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finding the right track</title>
 <meta name="description" content="How to tell which railway track a defect is on from noisy GPS, explained with an animation on real UK track layouts.">
-<link rel="stylesheet" href="style.css?v=ce2699a4">
+<link rel="stylesheet" href="style.css?v=e085238d">
 </head>
 <body>
-<header class="band yellow"><svg class="art wide" viewBox="0 0 320 340" aria-hidden="true" focusable="false">
-  <path d="M0 318h320M0 330h320"/>
-  <path class="ties" d="M0 324h320"/>
-  <g class="train">
-    <path class="solid" d="M4 304v-54q0-8 8-8h118v62zM138 304v-62h92q14 0 24 14l18 26q4 6 4 12v10z"/>
-    <path d="M20 256h22v18H20zM54 256h22v18H54zM88 256h22v18H88zM154 256h22v18h-22zM188 256h22v18h-22zM224 256h18l14 20h-32zM130 296h8"/>
-    <g class="solid"><circle cx="30" cy="308" r="9"/><circle cx="104" cy="308" r="9"/><circle cx="164" cy="308" r="9"/><circle cx="244" cy="308" r="9"/></g>
-  </g>
-</svg><div class="in">
+<header class="band yellow scene"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
   <a class="nav" href="index.html">All projects</a>
   <h1>Which track is the rail defect on?</h1>
   <p class="lead">Follow the shape of the railway. On real track around 4 UK stations, a model that knows the layout put 79% of GPS positions on the right track. Snapping each one to the nearest track managed 45%.</p>
-</div></header>
+</div><div class="controls" hidden><button id="still" type="button">Pause animation</button><span>Tap to add a defect</span></div></header>
 <main>
 <section class="band"><div class="in">
   <h2>Watch an inspection train go through Clapham Junction</h2>
@@ -201,5 +193,169 @@ const sizes = new ResizeObserver(draw); sizes.observe($('stage'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 }
 </script>
+<script>
+// Runs an animated page header. A scene supplies step(seconds, view) and paint(g, view);
+// this looks after sizing, the pause button, the pointer and visitors who want less motion.
+function headerScene({ step, paint, click }) {
+  const canvas = document.getElementById('scene'), header = canvas.parentElement, button = document.getElementById('still');
+  const g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const view = { w: 0, h: 0, top: 0, pointer: null, font: getComputedStyle(document.body).fontFamily };
+  let visible = true, paused = false, running = false, last = 0;
+  const draw = () => { g.clearRect(0, 0, view.w, view.h); paint(g, view); };
+  function measure() {
+    const box = header.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 2);
+    view.w = box.width; view.h = box.height; canvas.width = view.w * ratio; canvas.height = view.h * ratio;
+    view.top = header.querySelector('.in').getBoundingClientRect().bottom - box.top;   // scenes stay below the words
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function frame(now) {
+    if (!running) return;
+    step(Math.min((now - last) / 1000, .033), view); last = now; draw(); requestAnimationFrame(frame);
+  }
+  function update() {
+    header.querySelector('.controls').hidden = calm.matches; button.textContent = paused ? 'Play animation' : 'Pause animation';
+    const go = visible && !paused && !calm.matches;
+    if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    if (!go) running = false;
+  }
+  button.onclick = () => { paused = !paused; update(); };
+  const at = e => { const r = header.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  for (const type of ['pointerdown', 'pointermove']) header.addEventListener(type, e => view.pointer = at(e));
+  for (const type of ['pointerleave', 'pointercancel']) header.addEventListener(type, () => view.pointer = null);
+  header.addEventListener('click', e => { if (click && running && !e.target.closest('a,button')) click(at(e), view); });
+  calm.addEventListener('change', update);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(header);   // no work when scrolled away
+  new ResizeObserver(() => { measure(); if (!running) draw(); }).observe(header);
+  measure();
+  if (calm.matches) for (let i = 0; i < 200; i++) step(.05, view);                    // one still from ten seconds in
+  draw(); update();
+}
+</script>
+
+<script>
+// Rail page header: an inspection train changes between parallel tracks. Its GPS readings land
+// scattered across the tracks, then settle on the track it really used, which is what the
+// project does. Decoration only: this run is invented, not one from the study.
+{
+const STATIONS = ["Clapham Junction", "Crewe", "York", "Derby"];
+const INK = '#161616', RED = '#c4310a', PALE = '#ffe680', GAP = 25, CROSS = 130;
+const rand = (a, b) => a + Math.random() * (b - a), noise = () => rand(-1, 1) + rand(-1, 1);
+let gone = 0, clock = 0, nextFix = 0, flash = 0, nextCrack = 900;
+let points = [{ x: -1e6, from: 1, to: 1 }];                 // where the train changes track (world position)
+let fixes = [], cracks = [];
+
+// Which track (0 = furthest, 2 = nearest) the train uses at a world position; between two while crossing.
+function track(x) {
+  let p = points[0]; for (const q of points) if (q.x <= x) p = q;
+  const t = Math.min(Math.max((x - p.x) / CROSS, 0), 1); return p.from + (p.to - p.from) * t * t * (3 - 2 * t);
+}
+const small = v => v.w < 700, size = v => small(v) ? .72 : 1, nose = v => v.w * (small(v) ? .82 : .7);
+const cars = v => small(v) ? 2 : 3, tail = v => nose(v) - cars(v) * 112 * size(v);
+const railY = (v, i) => v.h - 50 - (2 - i) * GAP;
+
+function step(dt, v) {
+  clock += dt; gone += dt * (small(v) ? 95 : 150);
+  const far = gone + v.w + 200, front = gone + nose(v);
+  for (let p = points.at(-1); p.x < far; p = points.at(-1)) {
+    const from = p.to, to = from === 1 ? (Math.random() < .5 ? 0 : 2) : 1;
+    points.push({ x: Math.max(p.x, gone) + rand(380, 760), from, to });
+  }
+  while (nextCrack < far) { cracks.push({ x: nextCrack, found: 0 }); nextCrack += rand(520, 900); }
+  while (points.length > 2 && points[1].x + CROSS < gone - 100) points.shift();
+  cracks = cracks.filter(c => c.x > gone - 60);
+  for (const c of cracks) {
+    if (c.found) c.found += dt; else if (c.x <= front - 16 * size(v)) { c.found = .001; flash = 1; }
+  }
+  flash = Math.max(0, flash - dt * 1.6);
+  if (clock > nextFix) { nextFix = clock + (small(v) ? .22 : .16); fixes.push({ x: gone + tail(v) - 6, dx: noise() * 12, dy: noise() * 30, age: 0 }); }
+  for (const f of fixes) f.age += dt;
+  fixes = fixes.filter(f => f.x > gone - 40);
+}
+
+function rails(g, v, y0, from, to) {                         // a pair of rails following y0(world x), on sleepers
+  g.strokeStyle = INK; g.lineWidth = 2; g.globalAlpha = .3; g.beginPath();
+  for (let x = Math.floor((gone + from) / 14) * 14; x < gone + to; x += 14) { const y = y0(x); g.moveTo(x - gone, y - 2); g.lineTo(x - gone - 3, y + 7); }
+  g.stroke(); g.globalAlpha = 1;
+  for (const d of [0, 5]) { g.lineWidth = d ? 1.5 : 2.2; g.beginPath(); for (let s = from; s <= to; s += 6) g.lineTo(s, y0(gone + s) + d); g.stroke(); }
+}
+function scenery(g, v) {
+  const base = railY(v, 0) - 10;
+  g.strokeStyle = INK; g.lineWidth = 2; g.globalAlpha = .28; g.beginPath();      // hills, moving slowest
+  for (let s = 0; s <= v.w + 8; s += 8) { const x = s + gone * .18; g.lineTo(s, base - 44 - 20 * Math.sin(x / 130) - 13 * Math.sin(x / 57)); }
+  g.stroke(); g.globalAlpha = .35;                                                // trees
+  for (let k = Math.floor(gone * .5 / 170) - 1; k * 170 - gone * .5 < v.w + 40; k++) {
+    const x = k * 170 + 60 * Math.sin(k * 12.9) - gone * .5, r = 13 + 5 * Math.sin(k * 7.7);
+    g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - 22); g.stroke(); g.beginPath(); g.arc(x, base - 22 - r, r, 0, 7); g.fillStyle = '#ffd633'; g.fill(); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const every = 1300;                                                             // the four stations in the study
+  for (let k = Math.max(0, Math.floor((gone - 500) / every)); k * every < gone + v.w + 100; k++) {
+    const x = k * every + (small(v) ? 120 : 620) - gone, name = STATIONS[k % STATIONS.length];
+    g.fillStyle = INK; g.fillRect(x - 150, base - 3, 420, 7);
+    g.font = `700 15px ${v.font}`; const half = g.measureText(name).width / 2 + 13;
+    g.fillRect(x + 60 - half + 10, base - 52, 3, 50); g.fillRect(x + 60 + half - 13, base - 52, 3, 50);
+    g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x + 60 - half, base - 72, half * 2, 27, 4); g.fill(); g.stroke();
+    g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, x + 60, base - 58);
+  }
+}
+function wire(g, v) {                                        // overhead line, passing in front
+  const base = railY(v, 0) - 6, high = base - 86, every = 260;
+  g.strokeStyle = INK; g.globalAlpha = .4;
+  for (let k = Math.floor(gone / every) - 1; k * every < gone + v.w; k++) {
+    const x = k * every - gone; g.lineWidth = 3; g.beginPath(); g.moveTo(x, base); g.lineTo(x, high - 8); g.moveTo(x, high); g.lineTo(x + 26, high); g.stroke();
+    g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 26, high); g.quadraticCurveTo(x + 26 + every / 2, high + 13, x + 26 + every, high); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function train(g, v) {
+  const k = size(v), n = cars(v);
+  for (let i = n - 1; i >= 0; i--) {
+    const right = nose(v) - i * 112 * k, y1 = railY(v, track(gone + right - 88 * k)), y2 = railY(v, track(gone + right - 20 * k));
+    g.save(); g.translate(right, y2); g.rotate(Math.atan2(y2 - y1, 68 * k)); g.scale(k, k); g.translate(0, Math.sin(clock * 9 + i) * .6);
+    g.strokeStyle = INK; g.fillStyle = i ? PALE : '#fff'; g.lineWidth = 2.8; g.lineJoin = 'round';
+    if (i < n) { g.beginPath(); g.moveTo(-106, -14); g.lineTo(-114, -14); g.stroke(); }
+    g.beginPath();
+    if (i) g.roundRect(-106, -50, 104, 40, 6);
+    else { g.moveTo(-106, -10); g.lineTo(-106, -45); g.quadraticCurveTo(-106, -50, -100, -50); g.lineTo(-38, -50); g.quadraticCurveTo(-16, -48, -2, -22); g.quadraticCurveTo(2, -10, -8, -10); g.closePath(); }
+    g.fill(); g.stroke(); g.lineWidth = 2; g.fillStyle = '#ffd633';
+    for (let q = 0; q < (i ? 4 : 2); q++) { g.beginPath(); g.rect(-97 + q * 23, -42, 15, 13); g.fill(); g.stroke(); }
+    if (!i) {
+      g.beginPath(); g.moveTo(-42, -42); g.lineTo(-34, -42); g.quadraticCurveTo(-22, -39, -14, -29); g.lineTo(-42, -29); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-72, -50); g.lineTo(-72, -58); g.stroke();                       // GPS aerial, with a signal
+      for (let q = 0; q < 2; q++) { const r = ((clock * 1.4 + q / 2) % 1); g.globalAlpha = 1 - r; g.beginPath(); g.arc(-72, -59, 3 + r * 13, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } g.globalAlpha = 1;
+    }
+    g.fillStyle = INK; g.fillRect(-106, -22, i ? 104 : 98, 3);
+    for (const a of [-88, -72, -34, -18]) {
+      g.save(); g.translate(a, -6); g.rotate(gone / 6); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.stroke(); g.restore();
+    }
+    if (!i) { g.fillStyle = flash ? RED : INK; g.globalAlpha = flash ? .35 + flash * .5 : .16; g.beginPath(); g.moveTo(-10, -9); g.lineTo(4, 3); g.lineTo(-22, 3); g.fill(); g.globalAlpha = 1; }   // the scanner
+    g.restore();
+  }
+}
+function paint(g, v) {
+  scenery(g, v);
+  for (const i of [0, 1, 2]) rails(g, v, () => railY(v, i), 0, v.w);
+  for (const p of points) if (p.from !== p.to && p.x + CROSS > gone && p.x < gone + v.w) rails(g, v, x => railY(v, track(x)), p.x - gone, p.x + CROSS - gone);
+  for (const f of fixes) {                                   // hollow where GPS said, solid once settled on the true track
+    const t = Math.min(Math.max((f.age - .55) / .45, 0), 1), e = t * t * (3 - 2 * t), y = railY(v, track(f.x));
+    g.beginPath(); g.arc(f.x - gone + f.dx * (1 - e), Math.min(y + f.dy * (1 - e), v.h - 34), 4.5, 0, 7);
+    g.fillStyle = t === 1 ? INK : '#fff'; g.strokeStyle = INK; g.lineWidth = 2; g.fill(); g.stroke();
+  }
+  train(g, v); wire(g, v);
+  for (const c of cracks) {
+    const x = c.x - gone, y = railY(v, track(c.x)); if (x > v.w + 30) continue;
+    g.strokeStyle = c.found ? RED : INK; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 5, y - 6); g.lineTo(x + 2, y - 1); g.lineTo(x - 3, y + 3); g.lineTo(x + 4, y + 9); g.stroke();
+    if (!c.found) continue;
+    for (const lag of [0, .25]) { const r = (c.found - lag) / .9; if (r > 0 && r < 1) { g.globalAlpha = 1 - r; g.beginPath(); g.ellipse(x, y + 2, r * 60, r * 24, 0, 0, 7); g.stroke(); g.globalAlpha = 1; } }
+    const t = Math.min(c.found / .35, 1), drop = (1 - t * t) * -60, bounce = c.found > .35 ? -10 * Math.exp(-(c.found - .35) * 7) * Math.abs(Math.sin((c.found - .35) * 12)) : 0;
+    g.save(); g.translate(x, y - 5 + drop + bounce); g.fillStyle = RED; g.strokeStyle = '#fff'; g.lineWidth = 2;   // a pin on the exact spot
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-4, -10, -13, -14, -13, -24); g.arc(0, -24, 13, Math.PI, 0); g.bezierCurveTo(13, -14, 4, -10, 0, 0); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = `800 17px ${v.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 0, -23); g.restore();
+  }
+}
+headerScene({ step, paint, click: ([x], v) => cracks.push({ x: gone + Math.max(x, nose(v) + 30), found: 0 }) });
+}
+</script>
+
 </body>
 </html>

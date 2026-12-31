@@ -114,3 +114,12 @@ def test_waiting_page_measures_the_gap_like_the_python_analysis():
     summary = json.loads((build_site.WAITING / "summary.json").read_text())
     real, same = json.loads(out)
     assert abs(real - summary["area_gap"]) < 2e-3 and abs(same - summary["same_mix_gap"]) < 2e-3
+
+
+def test_every_page_has_the_dark_mode_switch():
+    for name, text in build_site.render().items():
+        if name.endswith(".html"):
+            assert text.count('id="theme"') == 1 and text.count("const theme = {") == 1, name
+            assert text.index("const theme = {") < text.index("<body>"), f"{name}: must run before the page is drawn"
+            charts = name != "index.html"  # the homepage has no chart that changes colour
+            assert ("addEventListener('themechange', " in text) == charts, name

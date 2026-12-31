@@ -6,9 +6,11 @@
 <title>How long will I really wait for NHS treatment?</title>
 <meta name="description" content="How long people really waited for NHS treatment in England, by area and by treatment. Look up your own. Official NHS England data, October 2026.">
 <link rel="stylesheet" href="style.css?v={{css_version}}">
+{{theme_head}}
 </head>
 <body>
 <header class="band yellow scene coaster rooms"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  {{theme_button}}
   <a class="nav" href="index.html">All projects</a>
   <h1>How long will I really wait for NHS treatment?</h1>
   <p class="lead">Half the people who finished waiting in October 2026 waited about {{w_middle_whole}} weeks or less. One in ten waited more than {{w_nine_whole}}. It depends on where you live, and even more on what you need.</p>
@@ -244,7 +246,7 @@ $('histTable').innerHTML = table(['Month', 'Within 18 weeks'], MONTHS.map((m, i)
 compareAreas(0, true); choose(); drawHistory();
 const redraw = () => { drawPeople(); drawAreas(); drawHistory(); }, sizes = new ResizeObserver(redraw);
 for (const id of ['peoplePlot', 'dotPlot', 'histPlot']) sizes.observe($(id));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+addEventListener('themechange', redraw);
 }
 </script>
 {{header_scene}}

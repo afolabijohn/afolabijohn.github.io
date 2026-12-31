@@ -5,10 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What a rate rise does to a mortgage</title>
 <meta name="description" content="What a 1% rate rise does to a monthly mortgage payment, and what UK borrowers coming off a fix really faced, explained with Bank of England data.">
-<link rel="stylesheet" href="style.css?v=67e9627a">
+<link rel="stylesheet" href="style.css?v=50b6361f">
+<script>
+// Dark or light: the visitor's choice if they've made one, otherwise their device's setting.
+// Runs before the page is drawn, so it never flashes the wrong colours.
+const theme = {
+  device: matchMedia('(prefers-color-scheme: dark)'),
+  saved() { try { return localStorage.getItem('theme'); } catch { return null; } },     // storage can be blocked
+  dark() { const now = document.documentElement.dataset.theme; return now ? now === 'dark' : this.device.matches; },
+  apply(choice) {
+    if (choice === 'dark' || choice === 'light') document.documentElement.dataset.theme = choice;
+    const button = document.getElementById('theme');
+    if (button) { button.hidden = false; button.querySelector('span').textContent = this.dark() ? 'Light mode' : 'Dark mode'; button.setAttribute('aria-label', `Switch to ${this.dark() ? 'light' : 'dark'} mode`); }
+    dispatchEvent(new Event('themechange'));                                           // the charts redraw on this
+  },
+  flip() { const next = this.dark() ? 'light' : 'dark'; try { localStorage.setItem('theme', next); } catch {} this.apply(next); }
+};
+theme.apply(theme.saved());
+theme.device.addEventListener('change', () => theme.apply());
+addEventListener('DOMContentLoaded', () => { document.getElementById('theme').onclick = () => theme.flip(); theme.apply(); });
+addEventListener('pageshow', e => { if (e.persisted) theme.apply(theme.saved()); });    // coming back with the Back button
+</script>
 </head>
 <body>
 <header class="band yellow scene coaster"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  <button id="theme" type="button" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span></span></button>
   <a class="nav" href="index.html">All projects</a>
   <h1>What does a 1% rate rise do to a monthly mortgage payment?</h1>
   <p class="lead">On a £200,000 mortgage over 25 years, it adds about £100 a month: £94 when rates are low, £125 when they are high. But people coming off a fix rarely face just 1 point. In August 2023, a 2-year fix ending meant going from 1.23% to 6.18%: £491 a month more.</p>
@@ -237,7 +258,7 @@ $('sc').onpointerleave = () => { shockHover = null; drawShocks(); $('shockPlot')
 function drawAll() { drawRates(); drawShocks(); }
 says(); shockTable();
 const sizes = new ResizeObserver(drawAll); sizes.observe($('ratesPlot')); sizes.observe($('shockPlot'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+addEventListener('themechange', drawAll);
 }
 </script>
 <script>

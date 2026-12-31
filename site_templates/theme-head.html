@@ -1,0 +1,20 @@
+<script>
+// Dark or light: the visitor's choice if they've made one, otherwise their device's setting.
+// Runs before the page is drawn, so it never flashes the wrong colours.
+const theme = {
+  device: matchMedia('(prefers-color-scheme: dark)'),
+  saved() { try { return localStorage.getItem('theme'); } catch { return null; } },     // storage can be blocked
+  dark() { const now = document.documentElement.dataset.theme; return now ? now === 'dark' : this.device.matches; },
+  apply(choice) {
+    if (choice === 'dark' || choice === 'light') document.documentElement.dataset.theme = choice;
+    const button = document.getElementById('theme');
+    if (button) { button.hidden = false; button.querySelector('span').textContent = this.dark() ? 'Light mode' : 'Dark mode'; button.setAttribute('aria-label', `Switch to ${this.dark() ? 'light' : 'dark'} mode`); }
+    dispatchEvent(new Event('themechange'));                                           // the charts redraw on this
+  },
+  flip() { const next = this.dark() ? 'light' : 'dark'; try { localStorage.setItem('theme', next); } catch {} this.apply(next); }
+};
+theme.apply(theme.saved());
+theme.device.addEventListener('change', () => theme.apply());
+addEventListener('DOMContentLoaded', () => { document.getElementById('theme').onclick = () => theme.flip(); theme.apply(); });
+addEventListener('pageshow', e => { if (e.persisted) theme.apply(theme.saved()); });    // coming back with the Back button
+</script>

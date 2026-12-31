@@ -416,6 +416,8 @@ def render() -> dict[str, str]:
         # The animated scenes in the yellow headers.
         "header_numbers": (TEMPLATES / "header-numbers.html").read_text().strip(),
         "header_scene": (TEMPLATES / "header-scene.html").read_text(),
+        "theme_head": (TEMPLATES / "theme-head.html").read_text().strip(),
+        "theme_button": (TEMPLATES / "theme-button.html").read_text().strip(),
         "header_rooms": (TEMPLATES / "header-rooms.html").read_text(),
         "header_balloons": (TEMPLATES / "header-balloons.html").read_text(),
         "header_coaster": (TEMPLATES / "header-coaster.html").read_text(),

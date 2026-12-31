@@ -136,3 +136,12 @@ header .in{position:relative}
 #areaTable p{margin:0 0 4px;font-weight:600}
 @media(max-width:899px){.rooms{padding-bottom:400px}}
 @media(max-width:720px){.needs{--who:10em}}
+
+/* dark and light mode switch (theme-head.html) */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+#theme{position:absolute;top:-10px;right:0;z-index:2;display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid #161616;border-radius:6px;background:var(--mark);color:#161616;font:600 15px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;cursor:pointer}
+#theme[hidden]{display:none}
+#theme:hover{background:#161616;color:var(--mark)}
+.shower .in>p:first-of-type{padding-right:150px}
+@media(max-width:480px){#theme{padding:8px 12px}#theme span{display:none}.shower .in>p:first-of-type{padding-right:60px}}

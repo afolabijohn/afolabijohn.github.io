@@ -6,9 +6,11 @@
 <title>Where homes became less affordable</title>
 <meta name="description" content="How many years of local pay a typical home costs, in {{h_areas_now}} areas of England and Wales since 1997. Look up your own area. Official ONS data.">
 <link rel="stylesheet" href="style.css?v={{css_version}}">
+{{theme_head}}
 </head>
 <body>
 <header class="band yellow scene coaster balloons"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  {{theme_button}}
   <a class="nav" href="index.html">All projects</a>
   <h1>Where have homes become less affordable?</h1>
   <p class="lead">Everywhere in England and Wales that can be compared. In 1997 a typical home cost {{h_1997}} years of a typical full-time worker’s pay. In 2025 it cost {{h_2025}}. But {{h_share}} of that rise had happened by 2007.</p>
@@ -244,7 +246,7 @@ document.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { $('since'
 
 sayArea(); since(true);
 const sizes = new ResizeObserver(() => { drawLine(); drawDots(); }); sizes.observe($('linePlot')); sizes.observe($('dotPlot'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawLine(); drawDots(); });
+addEventListener('themechange', () => { drawLine(); drawDots(); });
 }
 </script>
 {{header_scene}}

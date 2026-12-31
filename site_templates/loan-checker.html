@@ -6,9 +6,11 @@
 <title>Spotting house price typos</title>
 <meta name="description" content="How to find mistakes in a mortgage spreadsheet, explained in plain English with an interactive chart.">
 <link rel="stylesheet" href="style.css?v={{css_version}}">
+{{theme_head}}
 </head>
 <body>
 <header class="band yellow scene"><canvas id="scene" aria-hidden="true"></canvas><div class="in">
+  {{theme_button}}
   <a class="nav" href="index.html">All projects</a>
   <h1>How do you spot a typo in a house price?</h1>
   <p class="lead">Compare each home with similar homes in its own region. In my tests that found {{new_recall}} of the wrong prices. Comparing every home with the national average found {{old_recall}}.</p>
@@ -182,7 +184,7 @@ examples.forEach(b => b.onclick = () => load(b));
 load(examples[0]);
 
 const sizes = new ResizeObserver(draw); sizes.observe($('plot'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+addEventListener('themechange', draw);
 }
 </script>
 {{header_scene}}
